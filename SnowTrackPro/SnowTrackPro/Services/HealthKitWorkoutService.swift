@@ -11,6 +11,17 @@ final class HealthKitWorkoutService {
         HKHealthStore.isHealthDataAvailable()
     }
 
+    /// Apple ヘルスケア（HealthKit）のワークアウト書き込み権限をリクエストする
+    func requestAuthorization() async throws {
+        guard isAvailable else {
+            throw HealthKitError.unavailable
+        }
+        let workoutType = HKObjectType.workoutType()
+        let distanceType = HKQuantityType(.distanceDownhillSnowSports)
+        let typesToShare: Set<HKSampleType> = [workoutType, distanceType]
+        try await healthStore.requestAuthorization(toShare: typesToShare, read: [])
+    }
+
     /// 滑走セッションをダウンヒルスキーのワークアウトとして Apple ヘルスケアへ保存する
     func saveSkiWorkout(
         startedAt: Date,
@@ -18,15 +29,9 @@ final class HealthKitWorkoutService {
         totalDistanceMeters: Double,
         resortName: String
     ) async throws {
-        guard isAvailable else {
-            throw HealthKitError.unavailable
-        }
+        try await requestAuthorization()
 
-        let workoutType = HKObjectType.workoutType()
         let distanceType = HKQuantityType(.distanceDownhillSnowSports)
-        let typesToShare: Set<HKSampleType> = [workoutType, distanceType]
-
-        try await healthStore.requestAuthorization(toShare: typesToShare, read: [])
 
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = .downhillSkiing

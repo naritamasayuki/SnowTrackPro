@@ -1,6 +1,7 @@
 import AppTrackingTransparency
 import OSLog
 import SwiftUI
+import UIKit
 #if canImport(GoogleMobileAds)
 import GoogleMobileAds
 #endif
@@ -31,43 +32,62 @@ enum AdMobConfiguration {
 @Observable
 final class AdMobController {
     private(set) var isReadyForAds: Bool = false
-    private var hasStartedInitialization: Bool = false
+    private var isInitializing: Bool = false
+    private var hasStartedMobileAds: Bool = false
 
     func initializeIfNeeded(isProUnlocked: Bool) async {
-        guard !isProUnlocked, !hasStartedInitialization else { return }
-        hasStartedInitialization = true
+        guard !isProUnlocked, !isInitializing else { return }
+        let needsATT = ATTrackingManager.trackingAuthorizationStatus == .notDetermined
+        guard needsATT || !hasStartedMobileAds else { return }
+        guard UIApplication.shared.applicationState == .active else { return }
 
-        // 画面描画が完了してから同意フローを開始する
-        try? await Task.sleep(for: .milliseconds(800))
-        guard !isProUnlocked else { return }
+        isInitializing = true
+        defer { isInitializing = false }
+
+        // 画面描画とアクティブ化が完了してから同意・ATTフローを開始する（iPadOS での表示漏れ防止）
+        try? await Task.sleep(for: .milliseconds(1000))
+        guard !isProUnlocked, UIApplication.shared.applicationState == .active else { return }
 
         var consentSucceeded = false
         #if canImport(UserMessagingPlatform)
         do {
             try await ConsentInformation.shared.requestConsentInfoUpdate(with: nil)
-            try await ConsentForm.loadAndPresentIfRequired(from: nil)
+            try await ConsentForm.loadAndPresentIfRequired(from: activeRootViewController())
             consentSucceeded = true
         } catch {
             AppLogger.tracking.warning("UMP 同意情報の更新に失敗しました: \(error.localizedDescription, privacy: .public)")
         }
         #endif
 
-        if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+        if ATTrackingManager.trackingAuthorizationStatus == .notDetermined,
+           UIApplication.shared.applicationState == .active {
             _ = await ATTrackingManager.requestTrackingAuthorization()
         }
 
+        guard !hasStartedMobileAds else { return }
         #if canImport(GoogleMobileAds)
         #if canImport(UserMessagingPlatform)
         let allowedByConsent = consentSucceeded ? ConsentInformation.shared.canRequestAds : true
         if allowedByConsent {
             await MobileAds.shared.start()
+            hasStartedMobileAds = true
             isReadyForAds = true
         }
         #else
         await MobileAds.shared.start()
+        hasStartedMobileAds = true
         isReadyForAds = true
         #endif
         #endif
+    }
+
+    private func activeRootViewController() -> UIViewController? {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }?
+            .windows
+            .first(where: \.isKeyWindow)?
+            .rootViewController
     }
 }
 

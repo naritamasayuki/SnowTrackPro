@@ -14,8 +14,11 @@ struct SessionHistoryView: View {
     ) private var sessions: [SkiSessionRecord]
 
     @State private var showProUpgradeSheet = false
+    @State private var isRequestingHealthKit = false
+    @State private var healthKitMessage: String?
 
     private let seasonCalculator = SeasonStatsCalculator()
+    private let healthKitService = HealthKitWorkoutService()
 
     private var formatter: MeasurementFormatHelper {
         MeasurementFormatHelper(locale: locale)
@@ -47,6 +50,10 @@ struct SessionHistoryView: View {
 
                 Section {
                     planStatusRow
+                }
+
+                Section("healthkit.section.title") {
+                    healthKitIntegrationRow
                 }
 
                 if sessions.isEmpty {
@@ -183,6 +190,61 @@ struct SessionHistoryView: View {
                 .font(.subheadline.bold())
                 .foregroundStyle(.green)
         }
+    }
+
+    private var healthKitIntegrationRow: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Image(systemName: "heart.fill")
+                    .foregroundStyle(.pink)
+                    .font(.title3)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("healthkit.integration.title")
+                        .font(.subheadline.bold())
+                    Text("healthkit.integration.description")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            HStack {
+                Label(
+                    healthKitService.isAvailable ? "healthkit.status.available" : "healthkit.status.unavailable",
+                    systemImage: healthKitService.isAvailable ? "checkmark.circle.fill" : "exclamationmark.circle"
+                )
+                .font(.caption2.bold())
+                .foregroundStyle(healthKitService.isAvailable ? .green : .secondary)
+
+                Spacer()
+
+                if healthKitService.isAvailable {
+                    Button("healthkit.action.authorize") {
+                        Task {
+                            isRequestingHealthKit = true
+                            healthKitMessage = nil
+                            defer { isRequestingHealthKit = false }
+                            do {
+                                try await healthKitService.requestAuthorization()
+                                healthKitMessage = String(localized: "healthkit.authorize.success")
+                            } catch {
+                                healthKitMessage = error.localizedDescription
+                            }
+                        }
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.pink)
+                    .font(.caption.bold())
+                    .disabled(isRequestingHealthKit)
+                }
+            }
+
+            if let healthKitMessage {
+                Text(healthKitMessage)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
     }
 }
 
