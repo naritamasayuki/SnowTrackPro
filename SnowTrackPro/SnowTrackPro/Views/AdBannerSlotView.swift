@@ -48,12 +48,10 @@ final class AdMobController {
         try? await Task.sleep(for: .milliseconds(1000))
         guard !isProUnlocked, UIApplication.shared.applicationState == .active else { return }
 
-        var consentSucceeded = false
         #if canImport(UserMessagingPlatform)
         do {
             try await ConsentInformation.shared.requestConsentInfoUpdate(with: nil)
             try await ConsentForm.loadAndPresentIfRequired(from: activeRootViewController())
-            consentSucceeded = true
         } catch {
             AppLogger.tracking.warning("UMP 同意情報の更新に失敗しました: \(error.localizedDescription, privacy: .public)")
         }
@@ -67,7 +65,9 @@ final class AdMobController {
         guard !hasStartedMobileAds else { return }
         #if canImport(GoogleMobileAds)
         #if canImport(UserMessagingPlatform)
-        let allowedByConsent = consentSucceeded ? ConsentInformation.shared.canRequestAds : true
+        // 同意フローの失敗時も、端末に保存済みの同意状態（canRequestAds）に従う。
+        // 未同意・未取得の地域では広告を始めず、次回のアクティブ化で同意フローを再試行する
+        let allowedByConsent = ConsentInformation.shared.canRequestAds
         if allowedByConsent {
             await MobileAds.shared.start()
             hasStartedMobileAds = true
@@ -82,12 +82,16 @@ final class AdMobController {
     }
 
     private func activeRootViewController() -> UIViewController? {
-        UIApplication.shared.connectedScenes
+        var top = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive }?
             .windows
             .first(where: \.isKeyWindow)?
             .rootViewController
+        while let presented = top?.presentedViewController {
+            top = presented
+        }
+        return top
     }
 }
 

@@ -11,6 +11,11 @@ final class HealthKitWorkoutService {
         HKHealthStore.isHealthDataAvailable()
     }
 
+    /// ワークアウトの書き込みが許可されているか（読み取り権限と違い、書き込みの状態は取得できる）
+    var isWorkoutSharingAuthorized: Bool {
+        healthStore.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
+    }
+
     /// Apple ヘルスケア（HealthKit）のワークアウト書き込み権限をリクエストする
     func requestAuthorization() async throws {
         guard isAvailable else {

@@ -225,7 +225,9 @@ struct SessionHistoryView: View {
                             defer { isRequestingHealthKit = false }
                             do {
                                 try await healthKitService.requestAuthorization()
-                                healthKitMessage = String(localized: "healthkit.authorize.success")
+                                healthKitMessage = healthKitService.isWorkoutSharingAuthorized
+                                    ? String(localized: "healthkit.authorize.success")
+                                    : String(localized: "healthkit.authorize.denied")
                             } catch {
                                 healthKitMessage = error.localizedDescription
                             }

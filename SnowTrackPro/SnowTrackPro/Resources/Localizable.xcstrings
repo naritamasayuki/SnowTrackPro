@@ -4184,7 +4184,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect HealthKit"
+            "value": "Connect to Apple Health"
           }
         },
         "ja": {
@@ -4232,6 +4232,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple 健康（HealthKit）授權已完成，您可以在每次滑雪記錄詳情中匯出體能訓練。"
+          }
+        }
+      }
+    },
+    "healthkit.authorize.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health access is off. Turn it on in Settings > Health > Data Access & Devices > SnowTrack Pro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ヘルスケアへの書き込みがオフです。設定 > ヘルスケア > データアクセスとデバイス > SnowTrack Pro でオンにしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 健康的写入权限已关闭。请前往“设置”>“健康”>“数据访问与设备”>“SnowTrack Pro”开启。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 健康的寫入權限已關閉。請前往「設定」>「健康」>「資料取用權限與裝置」>「SnowTrack Pro」開啟。"
           }
         }
       }

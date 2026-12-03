@@ -18,9 +18,10 @@ struct SnowTrackProApp: App {
                     // 購入状態を確定させてから、広告まわり（UMP → ATT → SDK）を初期化する
                     await purchaseStore.load()
                     hasLoadedPurchaseState = true
-                    if scenePhase == .active {
-                        await adMobController.initializeIfNeeded(isProUnlocked: purchaseStore.isProUnlocked)
-                    }
+                    // scenePhase はキャプチャ時点の古い値になり得るため判定に使わない。
+                    // アクティブかどうかは initializeIfNeeded 内の applicationState（常に最新）で判定し、
+                    // 非アクティブなら後続の onChange(.active) が再試行する
+                    await adMobController.initializeIfNeeded(isProUnlocked: purchaseStore.isProUnlocked)
                 }
                 .onChange(of: scenePhase) { _, newPhase in
                     guard newPhase == .active, hasLoadedPurchaseState else { return }
