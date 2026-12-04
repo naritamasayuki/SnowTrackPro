@@ -35,7 +35,41 @@
 		C20200000000000000000001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B20200000000000000000001 /* Localizable.xcstrings */; };
 		C20300000000000000000001 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B20300000000000000000001 /* InfoPlist.xcstrings */; };
 		C20500000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B20500000000000000000001 /* PrivacyInfo.xcprivacy */; };
+		C11900000000000000000001 /* SnowTrackActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11900000000000000000001 /* SnowTrackActivityAttributes.swift */; };
+		C11A00000000000000000001 /* SeasonWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11A00000000000000000001 /* SeasonWidgetStore.swift */; };
+		C11B00000000000000000001 /* StartSkiTrackingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11B00000000000000000001 /* StartSkiTrackingIntent.swift */; };
+		C11C00000000000000000001 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11C00000000000000000001 /* OnboardingView.swift */; };
+		C30100000000000000000001 /* SnowTrackWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30100000000000000000001 /* SnowTrackWidgets.swift */; };
+		C30200000000000000000001 /* SnowTrackLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30200000000000000000001 /* SnowTrackLiveActivity.swift */; };
+		C30300000000000000000001 /* SeasonSummaryWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30300000000000000000001 /* SeasonSummaryWidget.swift */; };
+		C31900000000000000000001 /* SnowTrackActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11900000000000000000001 /* SnowTrackActivityAttributes.swift */; };
+		C31A00000000000000000001 /* SeasonWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11A00000000000000000001 /* SeasonWidgetStore.swift */; };
+		D00000000000000000000010 /* SnowTrackWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D00000000000000000000005 /* SnowTrackWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D00000000000000000000011 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D00000000000000000000006;
+			remoteInfo = SnowTrackWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		D00000000000000000000012 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D00000000000000000000010 /* SnowTrackWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A00000000000000000000005 /* SnowTrackPro.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SnowTrackPro.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -66,6 +100,16 @@
 		B20300000000000000000001 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Resources/InfoPlist.xcstrings; sourceTree = "<group>"; };
 		B20400000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Resources/Info.plist; sourceTree = "<group>"; };
 		B20500000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = Resources/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B11900000000000000000001 /* SnowTrackActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/SnowTrackActivityAttributes.swift; sourceTree = "<group>"; };
+		B11A00000000000000000001 /* SeasonWidgetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/SeasonWidgetStore.swift; sourceTree = "<group>"; };
+		B11B00000000000000000001 /* StartSkiTrackingIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents/StartSkiTrackingIntent.swift; sourceTree = "<group>"; };
+		B11C00000000000000000001 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/OnboardingView.swift; sourceTree = "<group>"; };
+		D00000000000000000000005 /* SnowTrackWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SnowTrackWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B30100000000000000000001 /* SnowTrackWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnowTrackWidgets.swift; sourceTree = "<group>"; };
+		B30200000000000000000001 /* SnowTrackLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnowTrackLiveActivity.swift; sourceTree = "<group>"; };
+		B30300000000000000000001 /* SeasonSummaryWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonSummaryWidget.swift; sourceTree = "<group>"; };
+		B30400000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B30500000000000000000001 /* SnowTrackWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SnowTrackWidgetExtension.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -78,6 +122,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D00000000000000000000008 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -85,6 +136,7 @@
 			isa = PBXGroup;
 			children = (
 				A00000000000000000000004 /* SnowTrackPro */,
+				D00000000000000000000004 /* SnowTrackWidgetExtension */,
 				A00000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -93,6 +145,7 @@
 			isa = PBXGroup;
 			children = (
 				A00000000000000000000005 /* SnowTrackPro.app */,
+				D00000000000000000000005 /* SnowTrackWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -122,6 +175,10 @@
 				B11600000000000000000001 /* SessionChartsView.swift */,
 				B11700000000000000000001 /* SessionShareCardView.swift */,
 				B11800000000000000000001 /* SnowGearShopSectionView.swift */,
+				B11900000000000000000001 /* SnowTrackActivityAttributes.swift */,
+				B11A00000000000000000001 /* SeasonWidgetStore.swift */,
+				B11B00000000000000000001 /* StartSkiTrackingIntent.swift */,
+				B11C00000000000000000001 /* OnboardingView.swift */,
 				B20100000000000000000001 /* Assets.xcassets */,
 				B20200000000000000000001 /* Localizable.xcstrings */,
 				B20300000000000000000001 /* InfoPlist.xcstrings */,
@@ -129,6 +186,18 @@
 				B20500000000000000000001 /* PrivacyInfo.xcprivacy */,
 			);
 			path = SnowTrackPro;
+			sourceTree = "<group>";
+		};
+		D00000000000000000000004 /* SnowTrackWidgetExtension */ = {
+			isa = PBXGroup;
+			children = (
+				B30100000000000000000001 /* SnowTrackWidgets.swift */,
+				B30200000000000000000001 /* SnowTrackLiveActivity.swift */,
+				B30300000000000000000001 /* SeasonSummaryWidget.swift */,
+				B30400000000000000000001 /* Info.plist */,
+				B30500000000000000000001 /* SnowTrackWidgetExtension.entitlements */,
+			);
+			path = SnowTrackWidgetExtension;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -141,10 +210,12 @@
 				A00000000000000000000007 /* Sources */,
 				A00000000000000000000008 /* Frameworks */,
 				A00000000000000000000009 /* Resources */,
+				D00000000000000000000012 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				D00000000000000000000013 /* PBXTargetDependency */,
 			);
 			name = SnowTrackPro;
 			packageProductDependencies = (
@@ -154,6 +225,23 @@
 			productName = SnowTrackPro;
 			productReference = A00000000000000000000005 /* SnowTrackPro.app */;
 			productType = "com.apple.product-type.application";
+		};
+		D00000000000000000000006 /* SnowTrackWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D0000000000000000000000D /* Build configuration list for PBXNativeTarget "SnowTrackWidgetExtension" */;
+			buildPhases = (
+				D00000000000000000000007 /* Sources */,
+				D00000000000000000000008 /* Frameworks */,
+				D00000000000000000000009 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SnowTrackWidgetExtension;
+			productName = SnowTrackWidgetExtension;
+			productReference = D00000000000000000000005 /* SnowTrackWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -186,6 +274,7 @@
 			projectRoot = "";
 			targets = (
 				A00000000000000000000006 /* SnowTrackPro */,
+				D00000000000000000000006 /* SnowTrackWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -199,6 +288,13 @@
 				C20200000000000000000001 /* Localizable.xcstrings in Resources */,
 				C20300000000000000000001 /* InfoPlist.xcstrings in Resources */,
 				C20500000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D00000000000000000000009 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -231,10 +327,34 @@
 				C11600000000000000000001 /* SessionChartsView.swift in Sources */,
 				C11700000000000000000001 /* SessionShareCardView.swift in Sources */,
 				C11800000000000000000001 /* SnowGearShopSectionView.swift in Sources */,
+				C11900000000000000000001 /* SnowTrackActivityAttributes.swift in Sources */,
+				C11A00000000000000000001 /* SeasonWidgetStore.swift in Sources */,
+				C11B00000000000000000001 /* StartSkiTrackingIntent.swift in Sources */,
+				C11C00000000000000000001 /* OnboardingView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D00000000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C30100000000000000000001 /* SnowTrackWidgets.swift in Sources */,
+				C30200000000000000000001 /* SnowTrackLiveActivity.swift in Sources */,
+				C30300000000000000000001 /* SeasonSummaryWidget.swift in Sources */,
+				C31900000000000000000001 /* SnowTrackActivityAttributes.swift in Sources */,
+				C31A00000000000000000001 /* SeasonWidgetStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D00000000000000000000013 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D00000000000000000000006 /* SnowTrackWidgetExtension */;
+			targetProxy = D00000000000000000000011 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A0000000000000000000000B /* Debug */ = {
@@ -278,7 +398,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SnowTrackPro/Resources/SnowTrackPro.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 4KR684T6KV;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SnowTrackPro/Resources/Info.plist;
@@ -287,7 +407,7 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -308,7 +428,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SnowTrackPro/Resources/SnowTrackPro.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 4KR684T6KV;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SnowTrackPro/Resources/Info.plist;
@@ -317,13 +437,65 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.naritamasayuki.SnowTrackPro;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		D0000000000000000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SnowTrackWidgetExtension/SnowTrackWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4KR684T6KV;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SnowTrackWidgetExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.4.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.naritamasayuki.SnowTrackPro.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		D0000000000000000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SnowTrackWidgetExtension/SnowTrackWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4KR684T6KV;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SnowTrackWidgetExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.4.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.naritamasayuki.SnowTrackPro.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -348,6 +520,15 @@
 			buildConfigurations = (
 				A0000000000000000000000E /* Debug */,
 				A0000000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D0000000000000000000000D /* Build configuration list for PBXNativeTarget "SnowTrackWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D0000000000000000000000E /* Debug */,
+				D0000000000000000000000F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

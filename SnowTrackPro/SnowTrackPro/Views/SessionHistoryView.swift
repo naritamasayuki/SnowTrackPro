@@ -122,7 +122,26 @@ struct SessionHistoryView: View {
             .sheet(isPresented: $showProUpgradeSheet) {
                 ProUpgradeSheet()
             }
+            .onAppear {
+                syncSeasonWidgetSnapshot()
+            }
+            .onChange(of: sessions.count) { _, _ in
+                syncSeasonWidgetSnapshot()
+            }
         }
+    }
+
+    private func syncSeasonWidgetSnapshot() {
+        let summary = seasonSummary
+        SeasonWidgetStore.save(
+            SeasonWidgetSnapshot(
+                totalDistanceMeters: summary.totalDistanceMeters,
+                totalVerticalDropMeters: summary.totalVerticalDropMeters,
+                bestSpeedKmh: summary.personalBestSpeedKmh,
+                sessionCount: sessions.count,
+                updatedAt: Date()
+            )
+        )
     }
 
     private func deleteSessions(at offsets: IndexSet) {

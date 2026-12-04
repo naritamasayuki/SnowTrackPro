@@ -63,4 +63,15 @@ struct AuditRegressionTests {
         }
         #expect(acc.summary.totalDistanceMeters == 0)
     }
+
+    @Test("拡充された100箇所以上の国内外スキー場マスターが読み込め、石打丸山・ダイナランド・ベイル等を判定できる")
+    func expandedResortsAreLoadedAndMatched() throws {
+        let matcher = try ResortMatcher.loadBundled()
+        #expect(matcher.resorts.count >= 100)
+        #expect(matcher.matchResort(latitude: 36.9889, longitude: 138.8050)?.resort.id == "ishiuchi-maruyama")
+        #expect(matcher.matchResort(latitude: 35.9869, longitude: 136.8544)?.resort.id == "dynaland")
+        #expect(matcher.matchResort(latitude: 34.7625, longitude: 135.2494)?.resort.id == "rokko-snow-park")
+        #expect(matcher.matchResort(latitude: 39.6403, longitude: -106.3742)?.resort.id == "vail")
+        #expect(matcher.matchResort(latitude: 47.1296, longitude: 10.2682)?.resort.id == "st-anton")
+    }
 }

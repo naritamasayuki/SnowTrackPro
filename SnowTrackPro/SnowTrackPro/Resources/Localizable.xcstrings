@@ -114,29 +114,30 @@
       }
     },
     "resort.unknown": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Backcountry / Other Area"
+            "value": "Resort Not Detected"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "エリア外 / バックカントリー"
+            "value": "スキー場を特定できませんでした"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "雪场外 / 野雪区域"
+            "value": "未识别滑雪场"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "雪場外 / 野雪區域"
+            "value": "未識別滑雪場"
           }
         }
       }
@@ -4261,6 +4262,383 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple 健康的寫入權限已關閉。請前往「設定」>「健康」>「資料取用權限與裝置」>「SnowTrack Pro」開啟。"
+          }
+        }
+      }
+    },
+    "metric.elapsedTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elapsed Time"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "経過時間"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经过时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "經過時間"
+          }
+        }
+      }
+    },
+    "onboarding.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "略過"
+          }
+        }
+      }
+    },
+    "onboarding.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次へ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一步"
+          }
+        }
+      }
+    },
+    "onboarding.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Started"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はじめる"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始使用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始使用"
+          }
+        }
+      }
+    },
+    "onboarding.page1.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just Ski with iPhone in Your Pocket"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポケットに入れたまま滑るだけ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把 iPhone 放进口袋即可自动记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把 iPhone 放進口袋即可自動記錄"
+          }
+        }
+      }
+    },
+    "onboarding.page1.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Start and put your iPhone away. SnowTrack Pro automatically tracks speed, distance, vertical drop, runs, and turns—and saves battery automatically on lifts."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計測開始を押してウェアのポケットに入れるだけ。速度・距離・標高差・本数・ターンを自動記録し、リフト乗車中は自動で省電力モードに切り替わります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击开始后放回口袋即可。SnowTrack Pro 会自动记录速度、距离、落差、趟数和转弯，乘坐缆车时自动省电。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點擊開始後放回口袋即可。SnowTrack Pro 會自動記錄速度、距離、落差、趟數與轉彎，搭乘纜車時自動省電。"
+          }
+        }
+      }
+    },
+    "onboarding.page2.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background Location & On-Device Privacy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックグラウンド位置情報と端末内プライバシー"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后台定位与本地隐私保护"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景定位與本機隱私保護"
+          }
+        }
+      }
+    },
+    "onboarding.page2.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow location access so tracking keeps running with the screen off. All GPS tracks and session logs stay strictly on your device—no account required."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面を消したまま計測を続けるため位置情報の許可を使用します。記録された滑走軌跡や履歴はすべて端末内のみに保存され、アカウント登録も不要です。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许定位权限可在息屏状态下持续记录。所有滑行轨迹与记录仅保存在您的设备本地，无需注册账号。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許定位權限可在螢幕關閉時持續記錄。所有滑行軌跡與紀錄僅儲存在您的裝置本機，無需註冊帳號。"
+          }
+        }
+      }
+    },
+    "onboarding.page3.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "130+ Resorts & Apple Health Sync"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国内外130以上のスキー場＆ヘルスケア連携"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "130+ 滑雪场自动识别与健康同步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "130+ 滑雪場自動識別與健康同步"
+          }
+        }
+      }
+    },
+    "onboarding.page3.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically detects major ski resorts offline, displays Live Activities on your Lock Screen, and exports workouts to Apple Health."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圏外のゲレンデでもオフラインで主要スキー場を自動判定。ロック画面の Live Activity 表示や Apple ヘルスケアへのワークアウト記録にも対応しています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使在雪场无信号环境下也能离线自动识别各大雪场，支持锁屏实时活动显示以及导出至 Apple 健康体能训练。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使在雪場無訊號環境下也能離線自動識別各大雪場，支援鎖定畫面即時動態顯示與匯出至 Apple 健康體能訓練。"
+          }
+        }
+      }
+    },
+    "intent.startTracking.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Ski Tracking"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑走計測を開始"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始滑雪记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始滑雪記錄"
+          }
+        }
+      }
+    },
+    "intent.startTracking.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens SnowTrack Pro and starts recording your ski or snowboard session."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SnowTrack Pro を開いてスキー・スノーボードの滑走計測をすぐに開始します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 SnowTrack Pro 并立即开始记录滑雪运动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開 SnowTrack Pro 並立即開始記錄滑雪運動。"
+          }
+        }
+      }
+    },
+    "intent.startTracking.shortTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Tracking"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑走計測を開始"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始記錄"
           }
         }
       }

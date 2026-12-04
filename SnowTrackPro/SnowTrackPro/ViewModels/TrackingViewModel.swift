@@ -32,6 +32,7 @@ final class TrackingViewModel {
     private let locationService: LocationTrackingService
     private let motionTurnService = MotionTurnService()
     private let barometerService = BarometerService()
+    private let activityManager = TrackingActivityManager()
     private let resortMatcher: ResortMatcher
     private let calculator = TrackMetricsCalculator()
     private var metricsAccumulator = TrackMetricsCalculator().makeAccumulator()
@@ -39,7 +40,7 @@ final class TrackingViewModel {
     private let eventDetector = TrackEventDetector()
     private var stateMachine = RunStateMachine()
     private var gyroSamples: [GyroSample] = []
-    private var sessionStartedAt: Date?
+    private(set) var sessionStartedAt: Date?
     private var sessionEndedAt: Date?
     private var simulationTask: Task<Void, Never>?
 
@@ -189,6 +190,7 @@ final class TrackingViewModel {
         locationService.startTracking()
         motionTurnService.start()
         barometerService.start()
+        activityManager.start(resortName: String(localized: "resort.detecting"))
     }
 
     /// 計測を終了し、実計測セッションは常に SwiftData へ確定保存する（データ消失ゼロ設計）。
@@ -201,6 +203,7 @@ final class TrackingViewModel {
         locationService.stopTracking()
         motionTurnService.stop()
         barometerService.stop()
+        activityManager.end()
         isTracking = false
 
         let endedAt = Date()
@@ -403,6 +406,23 @@ final class TrackingViewModel {
         if UIApplication.shared.applicationState == .active,
            samples.count <= 40 || samples.count - lastMapRebuildSampleCount >= 5 {
             rebuildMapOverlaysIfNeeded()
+        }
+
+        // Live Activity は状態変化時または5サンプルごとに更新する
+        if activityState != previousState || samples.count.isMultiple(of: 5) {
+            let labelKey: String.LocalizationValue = switch activityState {
+            case .skiing: "state.skiing"
+            case .ridingLift: "state.lift"
+            case .resting: "state.resting"
+            }
+            activityManager.update(
+                resortName: detectedResort?.localizedName() ?? String(localized: "resort.detecting"),
+                currentSpeedKmh: currentSpeedKmh,
+                maxSpeedKmh: maxSpeedKmh,
+                distanceMeters: pureSkiDistanceMeters > 0 ? pureSkiDistanceMeters : summary.totalDistanceMeters,
+                runCount: runCount,
+                activityLabel: String(localized: labelKey)
+            )
         }
 
         flushIncrementalBackupIfNeeded()

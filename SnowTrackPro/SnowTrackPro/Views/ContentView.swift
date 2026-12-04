@@ -3,6 +3,9 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(ProPurchaseStore.self) private var purchaseStore
+    @Environment(AdMobController.self) private var adMobController
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @State private var trackingViewModel = TrackingViewModel()
     @State private var selectedTab: Int = 0
 
@@ -21,6 +24,24 @@ struct ContentView: View {
                 .tag(1)
         }
         .tint(Color(red: 0.0, green: 0.88, blue: 0.94))
+        .fullScreenCover(isPresented: Binding(
+            get: { !hasCompletedOnboarding },
+            set: { if !$0 { hasCompletedOnboarding = true } }
+        )) {
+            OnboardingView {
+                hasCompletedOnboarding = true
+                Task {
+                    await adMobController.initializeIfNeeded(isProUnlocked: purchaseStore.isProUnlocked)
+                }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .startSkiTrackingFromIntent)) { _ in
+            hasCompletedOnboarding = true
+            selectedTab = 0
+            if !trackingViewModel.isTracking {
+                trackingViewModel.startSession(modelContext: modelContext)
+            }
+        }
         #if DEBUG
         .onAppear {
             applyScreenshotLaunchArguments()

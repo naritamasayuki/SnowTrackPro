@@ -8,7 +8,10 @@ struct TrackingDashboardView: View {
     @Environment(\.locale) private var locale
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(ProPurchaseStore.self) private var purchaseStore
+
+    @ScaledMetric(relativeTo: .largeTitle) private var speedFontSize: CGFloat = 72
 
     let viewModel: TrackingViewModel
     @State private var showProUpgradeSheet = false
@@ -153,8 +156,10 @@ struct TrackingDashboardView: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(speed.value)
-                    .font(.system(size: 72, weight: .heavy, design: .rounded))
+                    .font(.system(size: min(speedFontSize, 108), weight: .heavy, design: .rounded))
                     .monospacedDigit()
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
                     .foregroundStyle(Color(red: 0.0, green: 0.92, blue: 0.98))
 
                 Text(speed.unit)
@@ -172,8 +177,11 @@ struct TrackingDashboardView: View {
         let skiDistance = viewModel.pureSkiDistanceMeters > 0
             ? viewModel.pureSkiDistanceMeters
             : viewModel.summary.totalDistanceMeters
+        let columns: [GridItem] = dynamicTypeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.flexible()), GridItem(.flexible())]
 
-        return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+        return LazyVGrid(columns: columns, spacing: 12) {
             MetricTile(
                 titleKey: "metric.maxSpeed",
                 value: "\(maxSpeed.value) \(maxSpeed.unit)",
@@ -194,6 +202,22 @@ struct TrackingDashboardView: View {
                 value: "\(viewModel.runCount)",
                 accent: .orange
             )
+            if viewModel.isTracking, let startedAt = viewModel.sessionStartedAt {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    let elapsed = max(0, context.date.timeIntervalSince(startedAt))
+                    MetricTile(
+                        titleKey: "metric.elapsedTime",
+                        value: formatter.formattedDuration(seconds: elapsed),
+                        accent: .white
+                    )
+                }
+            } else {
+                MetricTile(
+                    titleKey: "metric.elapsedTime",
+                    value: formatter.formattedDuration(seconds: viewModel.summary.elapsedSeconds),
+                    accent: .white
+                )
+            }
         }
     }
 

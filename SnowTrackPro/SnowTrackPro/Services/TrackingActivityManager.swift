@@ -1,20 +1,6 @@
 import ActivityKit
 import Foundation
 
-/// ロック画面・Dynamic Island（Live Activities）用の属性およびリアルタイム状態定義
-struct SnowTrackActivityAttributes: ActivityAttributes {
-    public struct ContentState: Codable, Hashable {
-        var resortName: String
-        var currentSpeedKmh: Double
-        var maxSpeedKmh: Double
-        var distanceMeters: Double
-        var runCount: Int
-        var activityLabel: String
-    }
-
-    var sessionStartedAt: Date
-}
-
 /// Live Activities（ロック画面／Dynamic Island）の開始・更新・終了を Swift 6 並行性安全に管理するマネージャー
 @MainActor
 final class TrackingActivityManager {
