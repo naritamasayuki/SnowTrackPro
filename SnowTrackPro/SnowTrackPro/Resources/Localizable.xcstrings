@@ -4475,25 +4475,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow location access so tracking keeps running with the screen off. All GPS tracks and session logs stay strictly on your device—no account required."
+            "value": "Allow location access so tracking keeps running with the screen off. All GPS tracks and session logs stay strictly on your device—no account required. (Please lock your screen instead of force-quitting the app, as force-quitting stops tracking.)"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "画面を消したまま計測を続けるため位置情報の許可を使用します。記録された滑走軌跡や履歴はすべて端末内のみに保存され、アカウント登録も不要です。"
+            "value": "画面を消したまま計測を続けるため位置情報の許可を使用します。記録された滑走軌跡や履歴はすべて端末内のみに保存され、アカウント登録も不要です。（※アプリを強制終了すると計測が停止するため、画面ロックのままポケットに入れてご使用ください）"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "允许定位权限可在息屏状态下持续记录。所有滑行轨迹与记录仅保存在您的设备本地，无需注册账号。"
+            "value": "允许定位权限可在息屏状态下持续记录。所有滑行轨迹与记录仅保存在您的设备本地，无需注册账号。（请锁屏放入口袋，切勿强制关闭应用，否则会停止记录。）"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "允許定位權限可在螢幕關閉時持續記錄。所有滑行軌跡與紀錄僅儲存在您的裝置本機，無需註冊帳號。"
+            "value": "允許定位權限可在螢幕關閉時持續記錄。所有滑行軌跡與紀錄僅儲存在您的裝置本機，無需註冊帳號。（請鎖定螢幕放入口袋，切勿強制關閉 App，否則會停止記錄。）"
           }
         }
       }
