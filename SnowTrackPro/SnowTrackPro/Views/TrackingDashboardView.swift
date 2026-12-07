@@ -9,12 +9,10 @@ struct TrackingDashboardView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(ProPurchaseStore.self) private var purchaseStore
 
     @ScaledMetric(relativeTo: .largeTitle) private var speedFontSize: CGFloat = 72
 
     let viewModel: TrackingViewModel
-    @State private var showProUpgradeSheet = false
 
     private var formatter: MeasurementFormatHelper {
         MeasurementFormatHelper(locale: locale)
@@ -71,9 +69,7 @@ struct TrackingDashboardView: View {
                     actionControls
 
                     if !viewModel.isTracking {
-                        AdBannerSlotView {
-                            showProUpgradeSheet = true
-                        }
+                        AdBannerSlotView()
                     }
                 }
                 .padding()
@@ -100,9 +96,6 @@ struct TrackingDashboardView: View {
                 if newPhase == .active {
                     viewModel.rebuildMapOverlaysIfNeeded()
                 }
-            }
-            .sheet(isPresented: $showProUpgradeSheet) {
-                ProUpgradeSheet()
             }
         }
     }

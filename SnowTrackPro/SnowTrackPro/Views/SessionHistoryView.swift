@@ -6,14 +6,12 @@ import SwiftUI
 struct SessionHistoryView: View {
     @Environment(\.locale) private var locale
     @Environment(\.modelContext) private var modelContext
-    @Environment(ProPurchaseStore.self) private var purchaseStore
     @Query(
         filter: #Predicate<SkiSessionRecord> { $0.isInProgress == false },
         sort: \SkiSessionRecord.startedAt,
         order: .reverse
     ) private var sessions: [SkiSessionRecord]
 
-    @State private var showProUpgradeSheet = false
     @State private var isRequestingHealthKit = false
     @State private var healthKitMessage: String?
 
@@ -48,10 +46,6 @@ struct SessionHistoryView: View {
                     }
                 }
 
-                Section {
-                    planStatusRow
-                }
-
                 Section("healthkit.section.title") {
                     healthKitIntegrationRow
                 }
@@ -66,28 +60,12 @@ struct SessionHistoryView: View {
                     }
                 } else {
                     Section {
-                        ForEach(Array(sessions.enumerated()), id: \.element.id) { index, session in
-                            let isLockedForFree = !purchaseStore.isProUnlocked
-                                && index >= SaveQuotaPolicy.annualFreeSaveLimit
-                            if isLockedForFree {
-                                Button {
-                                    showProUpgradeSheet = true
-                                } label: {
-                                    HStack {
-                                        SessionRow(session: session, formatter: formatter)
-                                            .opacity(0.6)
-                                        Image(systemName: "lock.fill")
-                                            .foregroundStyle(.yellow)
-                                    }
-                                }
-                                .buttonStyle(.plain)
-                            } else {
-                                let olderSessions = sessions.filter { $0.startedAt < session.startedAt }
-                                NavigationLink {
-                                    SessionDetailCoachingView(session: session, previousSessions: olderSessions)
-                                } label: {
-                                    SessionRow(session: session, formatter: formatter)
-                                }
+                        ForEach(sessions) { session in
+                            let olderSessions = sessions.filter { $0.startedAt < session.startedAt }
+                            NavigationLink {
+                                SessionDetailCoachingView(session: session, previousSessions: olderSessions)
+                            } label: {
+                                SessionRow(session: session, formatter: formatter)
                             }
                         }
                         .onDelete(perform: deleteSessions)
@@ -102,11 +80,9 @@ struct SessionHistoryView: View {
             }
             .listStyle(.insetGrouped)
             .safeAreaInset(edge: .bottom) {
-                AdBannerSlotView {
-                    showProUpgradeSheet = true
-                }
-                .padding(.horizontal)
-                .padding(.bottom, 6)
+                AdBannerSlotView()
+                    .padding(.horizontal)
+                    .padding(.bottom, 6)
             }
             .navigationTitle("history.title")
             .toolbar {
@@ -118,9 +94,6 @@ struct SessionHistoryView: View {
                         .accessibilityLabel("legal.privacyPolicy")
                     }
                 }
-            }
-            .sheet(isPresented: $showProUpgradeSheet) {
-                ProUpgradeSheet()
             }
             .onAppear {
                 syncSeasonWidgetSnapshot()
@@ -181,34 +154,6 @@ struct SessionHistoryView: View {
             }
         }
         .padding(.vertical, 4)
-    }
-
-    @ViewBuilder
-    private var planStatusRow: some View {
-        if !purchaseStore.isProUnlocked {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("pro.quota.freeTitle")
-                        .font(.subheadline.bold())
-                    Text("pro.quota.freeHistoryNote \(SaveQuotaPolicy.annualFreeSaveLimit)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button("pro.quota.upgradeButton") {
-                    showProUpgradeSheet = true
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.yellow)
-                .foregroundStyle(.black)
-                .font(.caption.bold())
-            }
-            .padding(.vertical, 4)
-        } else {
-            Label("pro.badge.active", systemImage: "checkmark.seal.fill")
-                .font(.subheadline.bold())
-                .foregroundStyle(.green)
-        }
     }
 
     private var healthKitIntegrationRow: some View {

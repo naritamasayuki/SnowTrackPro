@@ -3,7 +3,6 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(ProPurchaseStore.self) private var purchaseStore
     @Environment(AdMobController.self) private var adMobController
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @State private var trackingViewModel = TrackingViewModel()
@@ -31,7 +30,7 @@ struct ContentView: View {
             OnboardingView {
                 hasCompletedOnboarding = true
                 Task {
-                    await adMobController.initializeIfNeeded(isProUnlocked: purchaseStore.isProUnlocked)
+                    await adMobController.initializeIfNeeded()
                 }
             }
         }

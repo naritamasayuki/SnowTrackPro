@@ -62,12 +62,10 @@ struct SessionDetailCoachingView: View {
     @Environment(\.locale) private var locale
     @Environment(\.modelContext) private var modelContext
     @Environment(\.requestReview) private var requestReview
-    @Environment(ProPurchaseStore.self) private var purchaseStore
 
     let session: SkiSessionRecord
     let previousSessions: [SkiSessionRecord]
 
-    @State private var showProUpgradeSheet = false
     @State private var showShareCardSheet = false
     @State private var showDeleteConfirmation = false
     @State private var isSavingHealthKit = false
@@ -177,8 +175,10 @@ struct SessionDetailCoachingView: View {
                 .accessibilityLabel("share.button.shareCard")
             }
         }
-        .sheet(isPresented: $showProUpgradeSheet) {
-            ProUpgradeSheet()
+        .safeAreaInset(edge: .bottom) {
+            AdBannerSlotView()
+                .padding(.horizontal)
+                .padding(.bottom, 6)
         }
         .sheet(isPresented: $showShareCardSheet) {
             SessionShareCardSheet(
@@ -204,37 +204,7 @@ struct SessionDetailCoachingView: View {
 
     @ViewBuilder
     private var proChartsSection: some View {
-        if purchaseStore.isProUnlocked {
-            SessionChartsView(samples: cachedSamples, events: cachedEvents)
-        } else {
-            ZStack {
-                SessionChartsView(samples: cachedSamples, events: cachedEvents)
-                    .blur(radius: 6)
-                    .allowsHitTesting(false)
-                    .opacity(0.6)
-
-                VStack(spacing: 10) {
-                    Image(systemName: "chart.xyaxis.line")
-                        .font(.title2.bold())
-                        .foregroundStyle(.yellow)
-
-                    Text("charts.locked.title")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-
-                    Button("charts.locked.button") {
-                        showProUpgradeSheet = true
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.yellow)
-                    .foregroundStyle(.black)
-                    .font(.caption.bold())
-                }
-                .padding(18)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-            }
-        }
+        SessionChartsView(samples: cachedSamples, events: cachedEvents)
     }
 
     private var snowConditionMemoSection: some View {
@@ -430,81 +400,53 @@ struct SessionDetailCoachingView: View {
 
     @ViewBuilder
     private var proCoachingSection: some View {
-        if purchaseStore.isProUnlocked {
-            let report = coachingReport
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Label("coaching.section.title", systemImage: "sparkles")
-                        .font(.headline)
-                        .foregroundStyle(.yellow)
-                    Spacer()
-                    Text(arcStyleKey(report.currentArcStyle))
-                        .font(.caption.bold())
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color.cyan.opacity(0.2), in: Capsule())
-                        .foregroundStyle(.cyan)
-                }
+        let report = coachingReport
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label("coaching.section.title", systemImage: "sparkles")
+                    .font(.headline)
+                    .foregroundStyle(.yellow)
+                Spacer()
+                Text(arcStyleKey(report.currentArcStyle))
+                    .font(.caption.bold())
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Color.cyan.opacity(0.2), in: Capsule())
+                    .foregroundStyle(.cyan)
+            }
 
-                if report.comparedSessionCount > 0 {
-                    HStack(spacing: 12) {
-                        if let densityDelta = report.turnDensityDeltaPercent {
-                            DeltaPill(
-                                labelKey: "coaching.delta.turnDensity",
-                                valueText: String(format: "%+.0f%%", densityDelta)
-                            )
-                        }
-                        if let rhythmDelta = report.consistencyDeltaPoints {
-                            DeltaPill(
-                                labelKey: "coaching.delta.rhythm",
-                                valueText: String(format: "%+.0f pt", rhythmDelta)
-                            )
-                        }
+            if report.comparedSessionCount > 0 {
+                HStack(spacing: 12) {
+                    if let densityDelta = report.turnDensityDeltaPercent {
+                        DeltaPill(
+                            labelKey: "coaching.delta.turnDensity",
+                            valueText: String(format: "%+.0f%%", densityDelta)
+                        )
+                    }
+                    if let rhythmDelta = report.consistencyDeltaPoints {
+                        DeltaPill(
+                            labelKey: "coaching.delta.rhythm",
+                            valueText: String(format: "%+.0f pt", rhythmDelta)
+                        )
                     }
                 }
+            }
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(adviceTitleKey(report.adviceKind))
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.white)
-                    Text(adviceBodyKey(report.adviceKind))
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.85))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(adviceTitleKey(report.adviceKind))
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+                Text(adviceBodyKey(report.adviceKind))
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.85))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding()
-            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
-        } else {
-            VStack(spacing: 12) {
-                Image(systemName: "lock.fill")
-                    .font(.title2)
-                    .foregroundStyle(.yellow)
-
-                Text("coaching.locked.title")
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-
-                Text("coaching.locked.description")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-
-                Button("coaching.locked.button") {
-                    showProUpgradeSheet = true
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.yellow)
-                .foregroundStyle(.black)
-                .font(.subheadline.bold())
-            }
-            .padding(20)
-            .frame(maxWidth: .infinity)
-            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
         }
+        .padding()
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func arcStyleKey(_ style: TurnArcStyle) -> LocalizedStringKey {

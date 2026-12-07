@@ -35,8 +35,8 @@ final class AdMobController {
     private var isInitializing: Bool = false
     private var hasStartedMobileAds: Bool = false
 
-    func initializeIfNeeded(isProUnlocked: Bool) async {
-        guard !isProUnlocked, !isInitializing else { return }
+    func initializeIfNeeded() async {
+        guard !isInitializing else { return }
         let needsATT = ATTrackingManager.trackingAuthorizationStatus == .notDetermined
         guard needsATT || !hasStartedMobileAds else { return }
         guard UIApplication.shared.applicationState == .active else { return }
@@ -46,7 +46,7 @@ final class AdMobController {
 
         // 画面描画とアクティブ化が完了してから同意・ATTフローを開始する（iPadOS での表示漏れ防止）
         try? await Task.sleep(for: .milliseconds(1000))
-        guard !isProUnlocked, UIApplication.shared.applicationState == .active else { return }
+        guard UIApplication.shared.applicationState == .active else { return }
 
         #if canImport(UserMessagingPlatform)
         do {
@@ -95,44 +95,40 @@ final class AdMobController {
     }
 }
 
-/// 無料ユーザー向けの下部バナー領域（プロプラン購入で自動的に完全非表示）
+/// 全ユーザー向けの下部バナー広告領域（完全無料・広告収益モデル）
 struct AdBannerSlotView: View {
-    @Environment(ProPurchaseStore.self) private var purchaseStore
     @Environment(AdMobController.self) private var adMobController
     @State private var adDidFailToLoad = false
-    var onTapUpgrade: () -> Void
 
     var body: some View {
-        if !purchaseStore.isProUnlocked {
-            #if canImport(GoogleMobileAds)
-            if adMobController.isReadyForAds && !adDidFailToLoad {
-                GoogleAdMobBannerRepresentable(
-                    adUnitID: AdMobConfiguration.effectiveBannerAdUnitId,
-                    onAdFailed: {
-                        adDidFailToLoad = true
-                    },
-                    onAdLoaded: {
-                        adDidFailToLoad = false
-                    }
-                )
-                .frame(maxWidth: .infinity)
-                .frame(height: 50)
-                .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .accessibilityLabel("ad.accessibilityLabel")
-            } else {
-                fallbackTipBanner
-                    .task(id: adDidFailToLoad) {
-                        // 圏外や一時的な読み込み失敗から復帰できるよう、45秒後に自動リトライする
-                        guard adDidFailToLoad else { return }
-                        try? await Task.sleep(for: .seconds(45))
-                        guard !Task.isCancelled else { return }
-                        adDidFailToLoad = false
-                    }
-            }
-            #else
+        #if canImport(GoogleMobileAds)
+        if adMobController.isReadyForAds && !adDidFailToLoad {
+            GoogleAdMobBannerRepresentable(
+                adUnitID: AdMobConfiguration.effectiveBannerAdUnitId,
+                onAdFailed: {
+                    adDidFailToLoad = true
+                },
+                onAdLoaded: {
+                    adDidFailToLoad = false
+                }
+            )
+            .frame(maxWidth: .infinity)
+            .frame(height: 50)
+            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .accessibilityLabel("ad.accessibilityLabel")
+        } else {
             fallbackTipBanner
-            #endif
+                .task(id: adDidFailToLoad) {
+                    // 圏外や一時的な読み込み失敗から復帰できるよう、45秒後に自動リトライする
+                    guard adDidFailToLoad else { return }
+                    try? await Task.sleep(for: .seconds(45))
+                    guard !Task.isCancelled else { return }
+                    adDidFailToLoad = false
+                }
         }
+        #else
+        fallbackTipBanner
+        #endif
     }
 
     /// 初期化待機中・オフライン（ゲレンデ圏外）・広告取得失敗時に表示するフォールバックバナー
@@ -148,13 +144,6 @@ struct AdBannerSlotView: View {
                 .lineLimit(2)
 
             Spacer(minLength: 4)
-
-            Button("banner.hideWithPro", action: onTapUpgrade)
-                .font(.caption2.bold())
-                .padding(.horizontal, 8)
-                .padding(.vertical, 5)
-                .background(Color.yellow, in: Capsule())
-                .foregroundStyle(.black)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
