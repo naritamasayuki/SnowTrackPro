@@ -2,6 +2,49 @@ import SnowTrackCore
 import SwiftData
 import SwiftUI
 
+/// ホーム画面ウィジェットのシーズン累計スナップショットを即時同期するヘルパー
+enum SeasonWidgetSync {
+    /// 今シーズンの開始日（7月1日区切り）を返す
+    static func currentSeasonStart(now: Date = .now, calendar: Calendar = .current) -> Date {
+        let year = calendar.component(.year, from: now)
+        let julyFirst = calendar.date(from: DateComponents(year: year, month: 7, day: 1)) ?? now
+        if now >= julyFirst {
+            return julyFirst
+        }
+        return calendar.date(byAdding: .year, value: -1, to: julyFirst) ?? julyFirst
+    }
+
+    @MainActor
+    static func sync(modelContext: ModelContext) {
+        let seasonStart = currentSeasonStart()
+        let descriptor = FetchDescriptor<SkiSessionRecord>(
+            predicate: #Predicate { $0.isInProgress == false && $0.startedAt >= seasonStart }
+        )
+        guard let seasonSessions = try? modelContext.fetch(descriptor) else { return }
+        let inputs = seasonSessions.map {
+            SeasonSessionInput(
+                date: $0.startedAt,
+                resortID: $0.resortID.map { ResortMatcher.canonicalID(for: $0) },
+                totalDistanceMeters: $0.displaySkiDistanceMeters,
+                verticalDropMeters: $0.verticalDropMeters,
+                maxSpeedKilometersPerHour: $0.maxSpeedKilometersPerHour,
+                runCount: $0.runCount,
+                turnCount: $0.turnCount
+            )
+        }
+        let summary = SeasonStatsCalculator().summarize(sessions: inputs)
+        SeasonWidgetStore.save(
+            SeasonWidgetSnapshot(
+                totalDistanceMeters: summary.totalDistanceMeters,
+                totalVerticalDropMeters: summary.totalVerticalDropMeters,
+                bestSpeedKmh: summary.personalBestSpeedKmh,
+                sessionCount: summary.sessionCount,
+                updatedAt: Date()
+            )
+        )
+    }
+}
+
 /// SwiftData に保存された滑走セッション履歴一覧・シーズン累計サマリー・プランステータス
 struct SessionHistoryView: View {
     @Environment(\.locale) private var locale
@@ -22,11 +65,16 @@ struct SessionHistoryView: View {
         MeasurementFormatHelper(locale: locale)
     }
 
+    private var seasonSessions: [SkiSessionRecord] {
+        let seasonStart = SeasonWidgetSync.currentSeasonStart()
+        return sessions.filter { $0.startedAt >= seasonStart }
+    }
+
     private var seasonSummary: SeasonStatsSummary {
-        let inputs = sessions.map {
+        let inputs = seasonSessions.map {
             SeasonSessionInput(
                 date: $0.startedAt,
-                resortID: $0.resortID,
+                resortID: $0.resortID.map { ResortMatcher.canonicalID(for: $0) },
                 totalDistanceMeters: $0.displaySkiDistanceMeters,
                 verticalDropMeters: $0.verticalDropMeters,
                 maxSpeedKilometersPerHour: $0.maxSpeedKilometersPerHour,
@@ -111,7 +159,7 @@ struct SessionHistoryView: View {
                 totalDistanceMeters: summary.totalDistanceMeters,
                 totalVerticalDropMeters: summary.totalVerticalDropMeters,
                 bestSpeedKmh: summary.personalBestSpeedKmh,
-                sessionCount: sessions.count,
+                sessionCount: summary.sessionCount,
                 updatedAt: Date()
             )
         )
@@ -123,6 +171,7 @@ struct SessionHistoryView: View {
             modelContext.delete(sessions[index])
         }
         try? modelContext.save()
+        SeasonWidgetSync.sync(modelContext: modelContext)
     }
 
     private var seasonSummaryCard: some View {

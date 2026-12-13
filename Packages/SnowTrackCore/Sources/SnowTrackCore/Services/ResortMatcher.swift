@@ -20,10 +20,27 @@ public struct ResortMatchResult: Equatable, Sendable {
 
 /// 現在地から最寄りのスキー場をオフラインで自動判定するサービス
 public struct ResortMatcher: Sendable {
+    /// 重複整理により廃止したスキー場 ID を、保存済み履歴の互換性維持のため正規 ID へ読み替えるテーブル
+    public static let legacyIDAliases: [String: String] = [
+        "kawaba-ski-resort": "kawaba-ski",
+        "meiho-ski": "meiho-ski-resort"
+    ]
+
     public let resorts: [Resort]
 
     public init(resorts: [Resort]) {
         self.resorts = resorts
+    }
+
+    /// 廃止済み ID を含めて正規のスキー場 ID へ正規化する
+    public static func canonicalID(for id: String) -> String {
+        legacyIDAliases[id] ?? id
+    }
+
+    /// ID（旧エイリアス含む）からスキー場情報を取得する
+    public func resort(id: String) -> Resort? {
+        let canonical = Self.canonicalID(for: id)
+        return resorts.first { $0.id == canonical }
     }
 
     /// バンドル同梱の `resorts.json` を読み込んで初期化する

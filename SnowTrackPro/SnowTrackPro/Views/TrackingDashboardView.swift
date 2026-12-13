@@ -11,6 +11,7 @@ struct TrackingDashboardView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @ScaledMetric(relativeTo: .largeTitle) private var speedFontSize: CGFloat = 72
+    @State private var isAdSuppressed: Bool = false
 
     let viewModel: TrackingViewModel
 
@@ -24,14 +25,39 @@ struct TrackingDashboardView: View {
                 VStack(spacing: 16) {
                     headerStatusRow
 
+                    if viewModel.isTracking {
+                        TimelineView(.periodic(from: .now, by: 5)) { context in
+                            if viewModel.isWaitingForGPS(now: context.date) {
+                                Label("tracking.waitingForGPS", systemImage: "location.slash")
+                                    .font(.footnote.bold())
+                                    .foregroundStyle(.orange)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(10)
+                                    .background(Color.orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
+                            }
+                        }
+                    }
+
                     speedHeroCard
 
                     metricsGrid
 
+                    if !viewModel.isTracking {
+                        Group {
+                            if isAdSuppressed {
+                                Color.clear
+                            } else {
+                                AdBannerSlotView()
+                            }
+                        }
+                        .frame(minHeight: 50)
+                    }
+
                     TrackMapView(
                         samples: viewModel.samples,
                         speedSegments: viewModel.speedSegments,
-                        events: viewModel.detectedEvents
+                        events: viewModel.detectedEvents,
+                        isMapInteractive: !viewModel.isTracking
                     )
                     .frame(height: 220)
 
@@ -65,14 +91,14 @@ struct TrackingDashboardView: View {
                         .padding(10)
                         .background(Color.red.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
                     }
-
-                    actionControls
-
-                    if !viewModel.isTracking {
-                        AdBannerSlotView()
-                    }
                 }
                 .padding()
+            }
+            .safeAreaInset(edge: .bottom) {
+                actionControls
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
+                    .background(Color.black.opacity(0.92))
             }
             .background(Color.black.ignoresSafeArea())
             .navigationTitle("SnowTrack Pro")
@@ -96,6 +122,14 @@ struct TrackingDashboardView: View {
                 if newPhase == .active {
                     viewModel.rebuildMapOverlaysIfNeeded()
                 }
+            }
+            .task(id: viewModel.isTracking) {
+                // 計測終了直後の誤タップ防止のため5秒間バナー表示を抑止（枠の高さは先に確保してレイアウトずれを防止）
+                guard !viewModel.isTracking, viewModel.sessionStartedAt != nil else { return }
+                isAdSuppressed = true
+                try? await Task.sleep(for: .seconds(5))
+                guard !Task.isCancelled else { return }
+                isAdSuppressed = false
             }
         }
     }
@@ -163,6 +197,14 @@ struct TrackingDashboardView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 18)
         .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("metric.currentSpeed"))
+        .accessibilityValue(
+            Text(
+                Measurement(value: viewModel.currentSpeedKmh, unit: UnitSpeed.kilometersPerHour),
+                format: .measurement(width: .wide, numberFormatStyle: .number.precision(.fractionLength(1)))
+            )
+        )
     }
 
     private var metricsGrid: some View {
@@ -187,7 +229,7 @@ struct TrackingDashboardView: View {
             )
             MetricTile(
                 titleKey: "metric.verticalDrop",
-                value: formatter.formattedElevation(meters: viewModel.summary.verticalDropMeters),
+                value: formatter.formattedElevation(meters: viewModel.verticalDropMeters),
                 accent: .green
             )
             MetricTile(
@@ -277,5 +319,8 @@ private struct MetricTile: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(titleKey))
+        .accessibilityValue(Text(value))
     }
 }

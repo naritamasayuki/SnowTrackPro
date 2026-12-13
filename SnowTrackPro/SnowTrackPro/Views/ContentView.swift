@@ -6,6 +6,7 @@ struct ContentView: View {
     @Environment(AdMobController.self) private var adMobController
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @State private var trackingViewModel = TrackingViewModel()
+    @State private var intentRouter = IntentRouter.shared
     @State private var selectedTab: Int = 0
 
     var body: some View {
@@ -34,18 +35,32 @@ struct ContentView: View {
                 }
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .startSkiTrackingFromIntent)) { _ in
-            hasCompletedOnboarding = true
-            selectedTab = 0
-            if !trackingViewModel.isTracking {
-                trackingViewModel.startSession(modelContext: modelContext)
-            }
-        }
-        #if DEBUG
         .onAppear {
+            let viewModel = trackingViewModel
+            let context = modelContext
+            intentRouter.handler = { request in
+                switch request {
+                case .start:
+                    hasCompletedOnboarding = true
+                    selectedTab = 0
+                    if !viewModel.isTracking {
+                        viewModel.startSession(modelContext: context)
+                    }
+                    return true
+                case .stop:
+                    guard viewModel.isTracking else { return false }
+                    viewModel.finishSession(modelContext: context)
+                    return true
+                }
+            }
+            if let pending = intentRouter.pending {
+                intentRouter.pending = nil
+                _ = intentRouter.handler?(pending)
+            }
+            #if DEBUG
             applyScreenshotLaunchArguments()
+            #endif
         }
-        #endif
     }
 
     #if DEBUG

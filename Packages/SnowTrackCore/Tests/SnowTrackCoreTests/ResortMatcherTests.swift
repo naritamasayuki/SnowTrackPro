@@ -44,4 +44,16 @@ struct ResortMatcherTests {
         #expect(teine.localizedName(for: Locale(identifier: "zh_Hant_TW")) == "札幌手稻滑雪場")
         #expect(teine.localizedName(for: Locale(identifier: "fr_FR")) == "Sapporo Teine")
     }
+
+    @Test("resorts.json に同名（日本語名）スキー場の重複が存在せず、廃止済み ID はエイリアスで解決できる")
+    func noDuplicateResortsAndLegacyAliasResolution() throws {
+        let matcher = try ResortMatcher.loadBundled()
+        let jaNames = matcher.resorts.map { $0.names["ja"] ?? $0.id }
+        #expect(Set(jaNames).count == jaNames.count)
+
+        #expect(matcher.resort(id: "kawaba-ski-resort")?.id == "kawaba-ski")
+        #expect(matcher.resort(id: "meiho-ski")?.id == "meiho-ski-resort")
+        #expect(ResortMatcher.canonicalID(for: "kawaba-ski-resort") == "kawaba-ski")
+        #expect(ResortMatcher.canonicalID(for: "meiho-ski") == "meiho-ski-resort")
+    }
 }

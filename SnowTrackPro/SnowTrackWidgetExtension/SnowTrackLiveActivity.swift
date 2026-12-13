@@ -32,12 +32,12 @@ struct SnowTrackLiveActivity: Widget {
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text(context.state.activityLabel)
+                    Text(context.isStale ? "—" : context.state.activityLabel)
                         .font(.caption2.bold())
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Color.cyan.opacity(0.2), in: Capsule())
-                        .foregroundStyle(.cyan)
+                        .background((context.isStale ? Color.gray : Color.cyan).opacity(0.2), in: Capsule())
+                        .foregroundStyle(context.isStale ? Color.secondary : Color.cyan)
 
                     Text(context.attributes.sessionStartedAt, style: .timer)
                         .font(.caption.monospacedDigit().bold())

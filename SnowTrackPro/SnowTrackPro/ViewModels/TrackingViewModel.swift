@@ -29,6 +29,20 @@ final class TrackingViewModel {
         stateMachine.maxSkiSpeedKmh > 0 ? stateMachine.maxSkiSpeedKmh : summary.maxSpeedKilometersPerHour
     }
 
+    /// 表示・保存に使う獲得標高差（滑走中の3mヒステリシス積算を優先し、未算出時は全体集計へフォールバック）
+    var verticalDropMeters: Double {
+        stateMachine.skiVerticalDropMeters > 0 ? stateMachine.skiVerticalDropMeters : summary.verticalDropMeters
+    }
+
+    /// 最後に有効なGPSサンプルを受信した時刻
+    private(set) var lastValidSampleAt: Date?
+
+    /// 計測中に30秒以上有効なGPSサンプルが途絶えているか（View の TimelineView から now を渡して評価する）
+    func isWaitingForGPS(now: Date) -> Bool {
+        guard isTracking, !isDemoSession else { return false }
+        return now.timeIntervalSince(lastValidSampleAt ?? sessionStartedAt ?? now) > 30
+    }
+
     private let locationService: LocationTrackingService
     private let motionTurnService = MotionTurnService()
     private let barometerService = BarometerService()
@@ -65,7 +79,7 @@ final class TrackingViewModel {
         }
         bindLocationService()
         motionTurnService.onGyroBatch = { [weak self] batch in
-            guard let self, self.isTracking else { return }
+            guard let self, self.isTracking, self.activityState == .skiing else { return }
             self.gyroSamples.append(contentsOf: batch)
         }
     }
@@ -107,6 +121,7 @@ final class TrackingViewModel {
     func recoverInProgressSessionsIfNeeded(modelContext: ModelContext) {
         guard !isTracking, !hasAttemptedRecovery else { return }
         hasAttemptedRecovery = true
+        activityManager.endOrphanedActivities()
 
         let descriptor = FetchDescriptor<SkiSessionRecord>(
             predicate: #Predicate { $0.isInProgress == true }
@@ -133,6 +148,7 @@ final class TrackingViewModel {
 
         do {
             try modelContext.save()
+            SeasonWidgetSync.sync(modelContext: modelContext)
             if recoveredCount > 0 {
                 statusBannerMessage = String(localized: "tracking.recoveredSession")
                 AppLogger.persistence.info("未完了セッションを自動復旧しました（件数: \(recoveredCount)）")
@@ -188,9 +204,17 @@ final class TrackingViewModel {
         lastFlushDate = now
 
         locationService.startTracking()
-        motionTurnService.start()
         barometerService.start()
         activityManager.start(resortName: String(localized: "resort.detecting"))
+
+        Task { [weak self] in
+            guard let self else { return }
+            let hasFullAccuracy = await self.locationService.ensureFullAccuracy()
+            if !hasFullAccuracy {
+                self.errorMessage = String(localized: "error.reducedAccuracy")
+                self.isLocationDenied = true
+            }
+        }
     }
 
     /// 計測を終了し、実計測セッションは常に SwiftData へ確定保存する（データ消失ゼロ設計）。
@@ -268,7 +292,7 @@ final class TrackingViewModel {
                 pureSkiDistanceMeters: pureSkiDistanceMeters,
                 maxSpeedKilometersPerHour: maxSpeedKmh,
                 averageSpeedKilometersPerHour: summary.averageSpeedKilometersPerHour,
-                verticalDropMeters: summary.verticalDropMeters,
+                verticalDropMeters: verticalDropMeters,
                 runCount: max(runCount, 1),
                 elapsedSeconds: max(summary.elapsedSeconds, endedAt.timeIntervalSince(startedAt)),
                 turnCount: turnMetrics.turnCount,
@@ -287,7 +311,7 @@ final class TrackingViewModel {
         record.pureSkiDistanceMeters = pureSkiDistanceMeters
         record.maxSpeedKilometersPerHour = maxSpeedKmh
         record.averageSpeedKilometersPerHour = summary.averageSpeedKilometersPerHour
-        record.verticalDropMeters = summary.verticalDropMeters
+        record.verticalDropMeters = verticalDropMeters
         record.runCount = max(runCount, 1)
         record.elapsedSeconds = max(summary.elapsedSeconds, endedAt.timeIntervalSince(startedAt))
         record.turnCount = turnMetrics.turnCount
@@ -297,6 +321,7 @@ final class TrackingViewModel {
 
         do {
             try modelContext.save()
+            SeasonWidgetSync.sync(modelContext: modelContext)
             activeSessionRecord = nil
             activeModelContext = nil
             lastFlushedSampleCount = 0
@@ -327,7 +352,7 @@ final class TrackingViewModel {
         record.pureSkiDistanceMeters = pureSkiDistanceMeters
         record.maxSpeedKilometersPerHour = maxSpeedKmh
         record.averageSpeedKilometersPerHour = summary.averageSpeedKilometersPerHour
-        record.verticalDropMeters = summary.verticalDropMeters
+        record.verticalDropMeters = verticalDropMeters
         record.runCount = max(runCount, 1)
         if let startedAt = sessionStartedAt {
             record.elapsedSeconds = max(summary.elapsedSeconds, Date().timeIntervalSince(startedAt))
@@ -377,6 +402,7 @@ final class TrackingViewModel {
 
     private func handleSample(_ sample: TrackSample) {
         guard isTracking, sample.isValid() else { return }
+        lastValidSampleAt = sample.timestamp
 
         samples.append(sample)
         currentSpeedKmh = sample.speedKilometersPerHour
@@ -395,6 +421,11 @@ final class TrackingViewModel {
         )
         if activityState != previousState {
             locationService.updatePowerMode(for: activityState)
+            if activityState == .skiing {
+                motionTurnService.start()
+            } else {
+                motionTurnService.stop()
+            }
         }
 
         pureSkiDistanceMeters = stateMachine.pureSkiDistanceMeters
@@ -445,6 +476,7 @@ final class TrackingViewModel {
         statusBannerMessage = nil
         lastFlushedSampleCount = 0
         lastMapRebuildSampleCount = 0
+        lastValidSampleAt = nil
     }
 
     #if DEBUG

@@ -1,7 +1,7 @@
 # Google AdMob 導入設定（v1.3.0 で本番導入済み）
 
-v1.3.0 より Google Mobile Ads SDK（Swift Package Manager v13+）を組み込み、無料ユーザー向けの下部バナー領域（`AdBannerSlotView.swift`）で AdMob バナー広告を表示しています。
-プロプラン（買い切り ¥100）を購入すると `ProPurchaseStore.isProUnlocked == true` となり、バナー広告領域は自動的に完全非表示になります。
+v1.3.0 より Google Mobile Ads SDK（Swift Package Manager v13+）を組み込み、下部バナー領域（`AdBannerSlotView.swift`）で AdMob バナー広告を表示しています。
+v1.5.0 より完全無料・全機能開放＋バナー広告モデルへ移行しました。なお、v1.4.x 以前に旧「プロプラン（買い切り）」を購入済みのユーザーには、`LegacyPurchaseChecker` により引き続き広告・ATT を表示しない互換対応を維持しています。
 
 ## 本番設定値
 

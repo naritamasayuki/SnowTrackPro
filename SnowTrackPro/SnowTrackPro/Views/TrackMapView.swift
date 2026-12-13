@@ -45,6 +45,7 @@ struct TrackMapView: View {
     let speedSegments: [SpeedSegment]
     var events: [TrackEvent] = []
     var isFullScreen: Bool = false
+    var isMapInteractive: Bool = true
 
     @State private var cameraPosition: MapCameraPosition = .automatic
     @State private var currentRegion: MKCoordinateRegion?
@@ -80,7 +81,7 @@ struct TrackMapView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Map(position: $cameraPosition, interactionModes: .all) {
+            Map(position: $cameraPosition, interactionModes: isMapInteractive ? .all : []) {
                 if !coalescedPolylines.isEmpty {
                     ForEach(coalescedPolylines) { line in
                         MapPolyline(coordinates: line.coordinates)
@@ -131,6 +132,7 @@ struct TrackMapView: View {
                 currentRegion = context.region
             }
             .clipShape(RoundedRectangle(cornerRadius: isFullScreen ? 0 : 16, style: .continuous))
+            .allowsHitTesting(isMapInteractive)
 
             // 左上：速度＆イベント凡例
             legendOverlay

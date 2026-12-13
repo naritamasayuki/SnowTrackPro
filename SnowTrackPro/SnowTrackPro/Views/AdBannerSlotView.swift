@@ -1,5 +1,6 @@
 import AppTrackingTransparency
 import OSLog
+import StoreKit
 import SwiftUI
 import UIKit
 #if canImport(GoogleMobileAds)
@@ -27,15 +28,39 @@ enum AdMobConfiguration {
     }
 }
 
+/// 旧「買い切りPro」購入者向けの広告非表示特典（レガシー互換）を端末内の購入履歴から判定する
+enum LegacyPurchaseChecker {
+    static let productID = "com.naritamasayuki.SnowTrackPro.pro.unlimited"
+
+    static func hasLegacyPro() async -> Bool {
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let transaction) = result,
+               transaction.productID == productID,
+               transaction.revocationDate == nil {
+                return true
+            }
+        }
+        return false
+    }
+}
+
 /// UMP（GDPR 同意）→ ATT → Google Mobile Ads SDK 初期化を直列管理し、初期化完了後にのみバナー読み込みを許可するコントローラ
 @MainActor
 @Observable
 final class AdMobController {
     private(set) var isReadyForAds: Bool = false
+    private(set) var isLegacyAdFree: Bool = false
+    private var legacyCheckTask: Task<Bool, Never>?
     private var isInitializing: Bool = false
     private var hasStartedMobileAds: Bool = false
 
     func initializeIfNeeded() async {
+        // 最初の呼び出しで1回だけレガシー購入判定を行い、scenePhase やオンボーディング経由の同時呼び出しも同じ結果を待つ
+        let checkTask = legacyCheckTask ?? Task { await LegacyPurchaseChecker.hasLegacyPro() }
+        legacyCheckTask = checkTask
+        isLegacyAdFree = await checkTask.value
+        guard !isLegacyAdFree else { return }
+
         guard !isInitializing else { return }
         let needsATT = ATTrackingManager.trackingAuthorizationStatus == .notDetermined
         guard needsATT || !hasStartedMobileAds else { return }
@@ -101,6 +126,15 @@ struct AdBannerSlotView: View {
     @State private var adDidFailToLoad = false
 
     var body: some View {
+        if adMobController.isLegacyAdFree {
+            EmptyView()
+        } else {
+            bannerContent
+        }
+    }
+
+    @ViewBuilder
+    private var bannerContent: some View {
         #if canImport(GoogleMobileAds)
         if adMobController.isReadyForAds && !adDidFailToLoad {
             GoogleAdMobBannerRepresentable(

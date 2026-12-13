@@ -4,11 +4,29 @@ import Foundation
 /// Live Activities（ロック画面／Dynamic Island）の開始・更新・終了を Swift 6 並行性安全に管理するマネージャー
 @MainActor
 final class TrackingActivityManager {
+    /// 休憩中はGPS更新が間引かれるため staleDate は余裕を持って15分後に設定する
+    private static let staleInterval: TimeInterval = 15 * 60
+
     private var activeActivityID: String?
+    private var updateTask: Task<Void, Never>?
+
+    /// 強制終了やクラッシュで残存した Live Activity を終了する（現在の計測分は除外）
+    func endOrphanedActivities() {
+        let currentID = activeActivityID
+        Task.detached {
+            let orphans = Activity<SnowTrackActivityAttributes>.activities.filter { $0.id != currentID }
+            guard !orphans.isEmpty else { return }
+            for orphan in orphans {
+                await orphan.end(nil, dismissalPolicy: .immediate)
+            }
+            AppLogger.tracking.info("残存していた Live Activity を終了しました（件数: \(orphans.count)）")
+        }
+    }
 
     /// Live Activity を開始する（未許可または非対応環境では安全にスキップ）
     func start(resortName: String) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+            endOrphanedActivities()
             AppLogger.tracking.info("Live Activities が無効のためスキップします。")
             return
         }
@@ -26,17 +44,20 @@ final class TrackingActivityManager {
         do {
             let activity = try Activity.request(
                 attributes: attributes,
-                content: .init(state: initialState, staleDate: nil),
+                content: .init(state: initialState, staleDate: Date().addingTimeInterval(Self.staleInterval)),
                 pushType: nil
             )
             activeActivityID = activity.id
+            // 新規 Activity の ID を確定してから古い残存分のみを終了する
+            endOrphanedActivities()
             AppLogger.tracking.info("Live Activity を開始しました。")
         } catch {
+            endOrphanedActivities()
             AppLogger.tracking.error("Live Activity の開始に失敗しました: \(error.localizedDescription, privacy: .public)")
         }
     }
 
-    /// リアルタイム滑走数値を Live Activity へ反映する
+    /// リアルタイム滑走数値を直列化して Live Activity へ反映する（古い更新による上書きを防止）
     func update(
         resortName: String,
         currentSpeedKmh: Double,
@@ -54,19 +75,25 @@ final class TrackingActivityManager {
             runCount: runCount,
             activityLabel: activityLabel
         )
-        Task.detached {
+        let staleDate = Date().addingTimeInterval(Self.staleInterval)
+        let previous = updateTask
+        updateTask = Task.detached {
+            await previous?.value
             guard let activity = Activity<SnowTrackActivityAttributes>.activities.first(where: { $0.id == targetID }) else {
                 return
             }
-            await activity.update(.init(state: updatedState, staleDate: nil))
+            await activity.update(.init(state: updatedState, staleDate: staleDate))
         }
     }
 
-    /// 計測終了時に Live Activity を終了する
+    /// 計測終了時に進行中の更新完了を待ってから Live Activity を終了する
     func end() {
         guard let targetID = activeActivityID else { return }
         activeActivityID = nil
+        let pending = updateTask
+        updateTask = nil
         Task.detached {
+            await pending?.value
             guard let activity = Activity<SnowTrackActivityAttributes>.activities.first(where: { $0.id == targetID }) else {
                 return
             }

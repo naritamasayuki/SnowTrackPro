@@ -12,10 +12,15 @@ public struct RunStateMachine: Sendable {
     public private(set) var pureSkiDurationSeconds: TimeInterval = 0
     /// 滑走状態中に記録された、信頼できる最高速度（km/h）
     public private(set) var maxSkiSpeedKmh: Double = 0
+    /// 滑走状態中に記録された獲得標高差（メートル、3m ヒステリシス付き）
+    public private(set) var skiVerticalDropMeters: Double = 0
 
     private var lastSample: TrackSample?
     private var lastBarometerRelativeAltitudeMeters: Double?
     private var hasRecordedCurrentRun: Bool = false
+    /// 滑走中の獲得標高差を3mヒステリシスで積算するための基準相対高度
+    private var skiAltitudeAnchor: Double?
+    private var lastSkiAltitude: Double = 0
     /// リフト確定前に累積した上昇量（メートル）
     private var pendingLiftClimbMeters: Double = 0
     /// この累積上昇を超えたらリフト乗車と確定する（1サンプルの高度ノイズで本数を割らない）
@@ -109,6 +114,20 @@ public struct RunStateMachine: Sendable {
                 runCount += 1
                 hasRecordedCurrentRun = true
             }
+            if abs(altitudeDelta) < 60.0 * dt {
+                lastSkiAltitude += altitudeDelta
+                if let anchor = skiAltitudeAnchor {
+                    let delta = lastSkiAltitude - anchor
+                    if delta <= -3.0 {
+                        skiVerticalDropMeters += -delta
+                        skiAltitudeAnchor = lastSkiAltitude
+                    } else if delta >= 3.0 {
+                        skiAltitudeAnchor = lastSkiAltitude
+                    }
+                } else {
+                    skiAltitudeAnchor = lastSkiAltitude
+                }
+            }
             if distance <= 160.0 / 3.6 * dt {
                 pureSkiDistanceMeters += distance
                 pureSkiDurationSeconds += dt
@@ -119,6 +138,7 @@ public struct RunStateMachine: Sendable {
         } else if nextState == .ridingLift {
             // リフトに乗車したら次の滑走を新しい1本としてカウントする準備を行う
             hasRecordedCurrentRun = false
+            skiAltitudeAnchor = nil
         }
 
         currentState = nextState
@@ -134,6 +154,9 @@ public struct RunStateMachine: Sendable {
         pureSkiDistanceMeters = 0
         pureSkiDurationSeconds = 0
         maxSkiSpeedKmh = 0
+        skiVerticalDropMeters = 0
+        skiAltitudeAnchor = nil
+        lastSkiAltitude = 0
         pendingLiftClimbMeters = 0
         pendingSkiDropMeters = 0
         lastSample = nil

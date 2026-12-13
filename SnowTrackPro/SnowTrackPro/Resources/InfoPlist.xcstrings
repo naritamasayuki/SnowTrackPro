@@ -113,6 +113,34 @@
         }
       }
     },
+    "SkiTracking": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precise location is required to accurately measure ski speed, distance, elevation drop and slope tracks."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑走速度・距離・獲得標高差・軌跡を正確に計測するため、「正確な位置情報」が必要です。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要开启“精确位置”以准确测量滑行速度、距离、落差和轨迹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要開啟「精確位置」以準確測量滑行速度、距離、落差與軌跡。"
+          }
+        }
+      }
+    },
     "NSUserTrackingUsageDescription": {
       "localizations": {
         "en": {

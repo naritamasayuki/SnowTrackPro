@@ -13,6 +13,22 @@ final class LocationTrackingService: NSObject {
 
     private(set) var authorizationStatus: CLAuthorizationStatus
 
+    /// 「正確な位置情報」がオフ（おおよその位置のみ）になっているか
+    var isReducedAccuracy: Bool {
+        manager.accuracyAuthorization == .reducedAccuracy
+    }
+
+    /// 「正確な位置情報」がオフの場合、一時的な高精度許可を要求する
+    func ensureFullAccuracy() async -> Bool {
+        guard isReducedAccuracy else { return true }
+        do {
+            try await manager.requestTemporaryFullAccuracyAuthorization(withPurposeKey: "SkiTracking")
+        } catch {
+            AppLogger.location.warning("正確な位置情報の一時許可リクエストに失敗しました: \(error.localizedDescription, privacy: .public)")
+        }
+        return !isReducedAccuracy
+    }
+
     override init() {
         let locationManager = CLLocationManager()
         self.manager = locationManager

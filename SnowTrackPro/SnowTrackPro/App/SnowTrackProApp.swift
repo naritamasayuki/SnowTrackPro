@@ -4,13 +4,11 @@ import SwiftUI
 @main
 struct SnowTrackProApp: App {
     @Environment(\.scenePhase) private var scenePhase
-    @State private var purchaseStore = ProPurchaseStore()
     @State private var adMobController = AdMobController()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(purchaseStore)
                 .environment(adMobController)
                 .preferredColorScheme(.dark)
                 .task {

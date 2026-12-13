@@ -30,6 +30,11 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Used to measure your speed, distance, elevation drop and ski resort, including while your iPhone stays in your pocket during a session you started.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>SkiTracking</key>
+		<string>Precise location is required to accurately measure ski speed, distance, elevation drop and slope tracks.</string>
+	</dict>
 	<key>NSMotionUsageDescription</key>
 	<string>Used to analyze turns, braking distance, and distinguish skiing from lift rides.</string>
 	<key>NSHealthShareUsageDescription</key>

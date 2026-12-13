@@ -48,6 +48,7 @@ struct RunStateMachineTests {
         #expect(machine.pureSkiDistanceMeters == 0)
         #expect(machine.pureSkiDurationSeconds == 0)
         #expect(machine.maxSkiSpeedKmh == 0)
+        #expect(machine.skiVerticalDropMeters == 0)
     }
 
     @Test("平地を車で移動しても滑走扱いにならず、最高滑走速度にも入らない")
@@ -103,5 +104,37 @@ struct RunStateMachineTests {
         }
         #expect(machine.runCount == 1)
         #expect(machine.currentState == .skiing)
+    }
+
+    @Test("滑走中（.skiing）の獲得標高差のみを3mヒステリシス付きで積算し、歩行や休憩ノイズを除外する")
+    func skiVerticalDropIgnoresWalkingAndNoise() {
+        var machine = RunStateMachine()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+
+        // 歩行で緩やかに下る（時速4km = 1.1m/s）→ .skiing にならないため 0m のまま
+        for i in 0..<15 {
+            machine.ingest(TrackSample(
+                timestamp: start.addingTimeInterval(Double(i) * 2),
+                latitude: 43.0760 + Double(i) * 0.00001,
+                longitude: 141.1990,
+                altitudeMeters: 1000 - Double(i) * 1.0,
+                speedMetersPerSecond: 1.1,
+                horizontalAccuracyMeters: 5
+            ))
+        }
+        #expect(machine.skiVerticalDropMeters == 0)
+
+        // 滑走開始（時速36km・50m下降）
+        for i in 0..<10 {
+            machine.ingest(TrackSample(
+                timestamp: start.addingTimeInterval(40 + Double(i) * 2),
+                latitude: 43.0770 + Double(i) * 0.00018,
+                longitude: 141.1990,
+                altitudeMeters: 980 - Double(i) * 5.0,
+                speedMetersPerSecond: 10.0,
+                horizontalAccuracyMeters: 5
+            ))
+        }
+        #expect(machine.skiVerticalDropMeters >= 30.0)
     }
 }

@@ -420,21 +420,6 @@
     "summitElevationMeters": 1550
   },
   {
-    "id": "meiho-ski",
-    "names": {
-      "ja": "めいほうスキー場",
-      "en": "Meiho Ski Resort",
-      "zh-Hans": "明宝滑雪场",
-      "zh-Hant": "明寶滑雪場"
-    },
-    "countryCode": "JP",
-    "latitude": 35.8756,
-    "longitude": 137.0419,
-    "radiusMeters": 4500,
-    "baseElevationMeters": 700,
-    "summitElevationMeters": 1600
-  },
-  {
     "id": "whistler-blackcomb",
     "names": {
       "ja": "ウィスラー・ブラッコム",
@@ -1200,21 +1185,6 @@
     "summitElevationMeters": 2050
   },
   {
-    "id": "kawaba-ski-resort",
-    "names": {
-      "ja": "川場スキー場",
-      "en": "Kawaba Ski Resort",
-      "zh-Hans": "川场滑雪场",
-      "zh-Hant": "川場滑雪場"
-    },
-    "countryCode": "JP",
-    "latitude": 36.7689,
-    "longitude": 139.11,
-    "radiusMeters": 4500,
-    "baseElevationMeters": 1250,
-    "summitElevationMeters": 1870
-  },
-  {
     "id": "tamba-hara",
     "names": {
       "ja": "たんばらスキーパーク",
@@ -1373,8 +1343,8 @@
       "zh-Hant": "明寶滑雪場"
     },
     "countryCode": "JP",
-    "latitude": 35.9325,
-    "longitude": 137.065,
+    "latitude": 35.9418,
+    "longitude": 137.0429,
     "radiusMeters": 5000,
     "baseElevationMeters": 900,
     "summitElevationMeters": 1600
