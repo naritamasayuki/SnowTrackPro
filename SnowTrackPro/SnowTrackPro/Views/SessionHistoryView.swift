@@ -57,6 +57,7 @@ struct SessionHistoryView: View {
 
     @State private var isRequestingHealthKit = false
     @State private var healthKitMessage: String?
+    @State private var showFeedbackSheet = false
 
     private let seasonCalculator = SeasonStatsCalculator()
     private let healthKitService = HealthKitWorkoutService()
@@ -120,6 +121,31 @@ struct SessionHistoryView: View {
                     }
                 }
 
+                Section("feedback.section.title") {
+                    Button {
+                        showFeedbackSheet = true
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "bubble.left.and.text.bubble.right.fill")
+                                .foregroundStyle(.cyan)
+                                .font(.title3)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("feedback.entry.title")
+                                    .font(.subheadline.bold())
+                                    .foregroundStyle(.primary)
+                                Text("feedback.entry.subtitle")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.bold())
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+
                 Section {
                     SnowGearShopSectionView()
                         .listRowInsets(EdgeInsets())
@@ -134,7 +160,14 @@ struct SessionHistoryView: View {
             }
             .navigationTitle("history.title")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        showFeedbackSheet = true
+                    } label: {
+                        Image(systemName: "envelope.fill")
+                    }
+                    .accessibilityLabel("feedback.nav_title")
+
                     if let privacyURL = LegalLinks.privacyPolicyURL {
                         Link(destination: privacyURL) {
                             Image(systemName: "hand.raised.fill")
@@ -142,6 +175,9 @@ struct SessionHistoryView: View {
                         .accessibilityLabel("legal.privacyPolicy")
                     }
                 }
+            }
+            .sheet(isPresented: $showFeedbackSheet) {
+                AnonymousFeedbackView()
             }
             .onAppear {
                 syncSeasonWidgetSnapshot()

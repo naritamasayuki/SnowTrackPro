@@ -23,6 +23,7 @@
 		C10E00000000000000000001 /* ProPurchaseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10E00000000000000000001 /* ProPurchaseStore.swift */; };
 		C10F00000000000000000001 /* ProUpgradeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10F00000000000000000001 /* ProUpgradeSheet.swift */; };
 		C11000000000000000000001 /* AdBannerSlotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11000000000000000000001 /* AdBannerSlotView.swift */; };
+		C12000000000000000000001 /* AnonymousFeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12000000000000000000001 /* AnonymousFeedbackView.swift */; };
 		C11100000000000000000001 /* MotionTurnService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11100000000000000000001 /* MotionTurnService.swift */; };
 		C11200000000000000000001 /* SessionDetailCoachingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000001 /* SessionDetailCoachingView.swift */; };
 		C11300000000000000000001 /* BarometerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11300000000000000000001 /* BarometerService.swift */; };
@@ -87,6 +88,7 @@
 		B10E00000000000000000001 /* ProPurchaseStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/ProPurchaseStore.swift; sourceTree = "<group>"; };
 		B10F00000000000000000001 /* ProUpgradeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/ProUpgradeSheet.swift; sourceTree = "<group>"; };
 		B11000000000000000000001 /* AdBannerSlotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/AdBannerSlotView.swift; sourceTree = "<group>"; };
+		B12000000000000000000001 /* AnonymousFeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/AnonymousFeedbackView.swift; sourceTree = "<group>"; };
 		B11100000000000000000001 /* MotionTurnService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/MotionTurnService.swift; sourceTree = "<group>"; };
 		B11200000000000000000001 /* SessionDetailCoachingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/SessionDetailCoachingView.swift; sourceTree = "<group>"; };
 		B11300000000000000000001 /* BarometerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/BarometerService.swift; sourceTree = "<group>"; };
@@ -167,6 +169,7 @@
 				B10E00000000000000000001 /* ProPurchaseStore.swift */,
 				B10F00000000000000000001 /* ProUpgradeSheet.swift */,
 				B11000000000000000000001 /* AdBannerSlotView.swift */,
+				B12000000000000000000001 /* AnonymousFeedbackView.swift */,
 				B11100000000000000000001 /* MotionTurnService.swift */,
 				B11200000000000000000001 /* SessionDetailCoachingView.swift */,
 				B11300000000000000000001 /* BarometerService.swift */,
@@ -319,6 +322,7 @@
 				C10E00000000000000000001 /* ProPurchaseStore.swift in Sources */,
 				C10F00000000000000000001 /* ProUpgradeSheet.swift in Sources */,
 				C11000000000000000000001 /* AdBannerSlotView.swift in Sources */,
+				C12000000000000000000001 /* AnonymousFeedbackView.swift in Sources */,
 				C11100000000000000000001 /* MotionTurnService.swift in Sources */,
 				C11200000000000000000001 /* SessionDetailCoachingView.swift in Sources */,
 				C11300000000000000000001 /* BarometerService.swift in Sources */,
@@ -407,7 +411,7 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.5.2;
+				MARKETING_VERSION = 1.5.3;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -437,7 +441,7 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.5.2;
+				MARKETING_VERSION = 1.5.3;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -466,7 +470,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.5.2;
+				MARKETING_VERSION = 1.5.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.naritamasayuki.SnowTrackPro.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -492,7 +496,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.5.2;
+				MARKETING_VERSION = 1.5.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.naritamasayuki.SnowTrackPro.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
