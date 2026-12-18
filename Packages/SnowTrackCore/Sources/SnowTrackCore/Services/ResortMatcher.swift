@@ -23,7 +23,8 @@ public struct ResortMatcher: Sendable {
     /// 重複整理により廃止したスキー場 ID を、保存済み履歴の互換性維持のため正規 ID へ読み替えるテーブル
     public static let legacyIDAliases: [String: String] = [
         "kawaba-ski-resort": "kawaba-ski",
-        "meiho-ski": "meiho-ski-resort"
+        "meiho-ski": "meiho-ski-resort",
+        "hakuba-47": "hakuba-goryu-47"
     ]
 
     public let resorts: [Resort]

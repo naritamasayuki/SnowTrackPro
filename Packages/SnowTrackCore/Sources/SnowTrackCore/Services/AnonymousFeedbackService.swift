@@ -104,8 +104,6 @@ public final class AnonymousFeedbackService: Sendable {
         request.timeoutInterval = 40
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("https://naritamasayuki.github.io/SnowTrackPro/", forHTTPHeaderField: "Referer")
-        request.setValue("https://naritamasayuki.github.io", forHTTPHeaderField: "Origin")
         request.httpBody = try JSONEncoder().encode(payload)
         return request
     }
@@ -149,17 +147,19 @@ public final class AnonymousFeedbackService: Sendable {
         Self.logger.info("匿名改善要望を送信しました（個人情報は未送信）")
     }
 
-    /// FormSubmit の JSON レスポンス内の success フィールドを検証する
+    /// FormSubmit の JSON レスポンス内の success フィールドを検証する（未有効化ページや非JSONは拒否）
     public static func validateResponseBody(_ data: Data, statusCode: Int) throws {
-        if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-           let successValue = json["success"] {
-            let isSuccessString = (successValue as? String)?.lowercased() == "true"
-            let isSuccessBool = (successValue as? Bool) == true
-            if !isSuccessString && !isSuccessBool {
-                let message = json["message"] as? String ?? "unknown"
-                logger.error("匿名改善要望の送信が拒否されました: \(message, privacy: .public)")
-                throw AnonymousFeedbackError.serverError(statusCode: statusCode)
-            }
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let successValue = json["success"] else {
+            logger.error("匿名改善要望の応答形式が不正です status=\(statusCode)")
+            throw AnonymousFeedbackError.serverError(statusCode: statusCode)
+        }
+        let isSuccessString = (successValue as? String)?.lowercased() == "true"
+        let isSuccessBool = (successValue as? Bool) == true
+        guard isSuccessString || isSuccessBool else {
+            let message = json["message"] as? String ?? "unknown"
+            logger.error("匿名改善要望の送信が拒否されました: \(message, privacy: .public)")
+            throw AnonymousFeedbackError.serverError(statusCode: statusCode)
         }
     }
 

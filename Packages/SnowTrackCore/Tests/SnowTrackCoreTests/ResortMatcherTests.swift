@@ -53,7 +53,9 @@ struct ResortMatcherTests {
 
         #expect(matcher.resort(id: "kawaba-ski-resort")?.id == "kawaba-ski")
         #expect(matcher.resort(id: "meiho-ski")?.id == "meiho-ski-resort")
+        #expect(matcher.resort(id: "hakuba-47")?.id == "hakuba-goryu-47")
         #expect(ResortMatcher.canonicalID(for: "kawaba-ski-resort") == "kawaba-ski")
         #expect(ResortMatcher.canonicalID(for: "meiho-ski") == "meiho-ski-resort")
+        #expect(ResortMatcher.canonicalID(for: "hakuba-47") == "hakuba-goryu-47")
     }
 }

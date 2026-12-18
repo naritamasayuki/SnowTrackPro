@@ -43,11 +43,26 @@ struct AnonymousFeedbackServiceTests {
         }
     }
 
-    @Test("FormSubmit が HTTP 200 で success=false を返した場合はエラーとして扱う")
-    func rejectsFalseSuccessInHttp200() throws {
+    @Test("FormSubmit が HTTP 200 で success=false・空ボディ・HTML・successなしJSONを返した場合はエラーとして扱う")
+    func rejectsFalseSuccessOrInvalidBodyInHttp200() throws {
         let falseData = Data(#"{"success":"false","message":"Needs activation"}"#.utf8)
         #expect(throws: AnonymousFeedbackError.serverError(statusCode: 200)) {
             try AnonymousFeedbackService.validateResponseBody(falseData, statusCode: 200)
+        }
+
+        let emptyData = Data()
+        #expect(throws: AnonymousFeedbackError.serverError(statusCode: 200)) {
+            try AnonymousFeedbackService.validateResponseBody(emptyData, statusCode: 200)
+        }
+
+        let htmlData = Data("<html><body>Activate Form</body></html>".utf8)
+        #expect(throws: AnonymousFeedbackError.serverError(statusCode: 200)) {
+            try AnonymousFeedbackService.validateResponseBody(htmlData, statusCode: 200)
+        }
+
+        let missingSuccessData = Data(#"{"message":"ok"}"#.utf8)
+        #expect(throws: AnonymousFeedbackError.serverError(statusCode: 200)) {
+            try AnonymousFeedbackService.validateResponseBody(missingSuccessData, statusCode: 200)
         }
 
         let trueData = Data(#"{"success":"true","message":"Sent"}"#.utf8)

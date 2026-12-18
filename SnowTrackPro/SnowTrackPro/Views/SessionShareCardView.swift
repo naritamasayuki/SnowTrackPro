@@ -1,5 +1,115 @@
+import CoreImage.CIFilterBuiltins
 import SnowTrackCore
 import SwiftUI
+
+/// シェア画像のレイアウト形式（正方形〜標準カード / Instagram・TikTok向け 9:16 縦型ストーリー）
+enum ShareCardFormat: String, CaseIterable, Identifiable {
+    case story9x16
+    case compact
+
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .story9x16: return "share.format.story"
+        case .compact: return "share.format.card"
+        }
+    }
+}
+
+/// 計測終了直後に自動表示する「今日のリザルト」画面（最高速・距離・標高差・SNSシェア・バナー広告）
+struct SessionResultSheetView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
+
+    let session: SkiSessionRecord
+    let samples: [TrackSample]
+
+    @State private var showShareSheet = false
+
+    private var formatter: MeasurementFormatHelper {
+        MeasurementFormatHelper(locale: locale)
+    }
+
+    var body: some View {
+        let maxSpeed = formatter.formattedSpeed(kilometersPerHour: session.maxSpeedKilometersPerHour)
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 18) {
+                    VStack(spacing: 6) {
+                        Label("result.title.saved", systemImage: "checkmark.seal.fill")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.green)
+
+                        Text(session.resortNameSnapshot)
+                            .font(.title2.bold())
+                            .foregroundStyle(.white)
+                            .multilineTextAlignment(.center)
+
+                        Text(session.startedAt, format: .dateTime.year().month().day().hour().minute())
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.top, 8)
+
+                    VStack(spacing: 4) {
+                        Text("metric.maxSpeed")
+                            .font(.caption.bold())
+                            .foregroundStyle(.secondary)
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(maxSpeed.value)
+                                .font(.system(size: 64, weight: .heavy, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundStyle(.cyan)
+                            Text(maxSpeed.unit)
+                                .font(.title3.bold())
+                                .foregroundStyle(.white.opacity(0.75))
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                        ShareStatPill(titleKey: "metric.distance", value: formatter.formattedDistance(meters: session.displaySkiDistanceMeters))
+                        ShareStatPill(titleKey: "metric.verticalDrop", value: formatter.formattedElevation(meters: session.verticalDropMeters))
+                        ShareStatPill(titleKey: "metric.runs", value: "\(session.runCount)")
+                        ShareStatPill(titleKey: "metric.turns", value: "\(session.turnCount)")
+                    }
+
+                    AdBannerSlotView()
+                        .frame(minHeight: 50)
+
+                    Button {
+                        showShareSheet = true
+                    } label: {
+                        Label("share.button.openResultShare", systemImage: "square.and.arrow.up")
+                            .font(.headline.bold())
+                            .foregroundStyle(.black)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 54)
+                            .background(Color.cyan, in: Capsule())
+                    }
+                }
+                .padding()
+            }
+            .background(Color.black.ignoresSafeArea())
+            .navigationTitle("result.nav.title")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("common.close") {
+                        dismiss()
+                    }
+                }
+            }
+            .sheet(isPresented: $showShareSheet) {
+                SessionShareCardSheet(session: session, samples: samples, isPersonalBest: false)
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}
 
 /// Instagram ストーリーズや X へワンタップ共有できる SNS リザルトカード生成シート
 struct SessionShareCardSheet: View {
@@ -10,37 +120,66 @@ struct SessionShareCardSheet: View {
     let samples: [TrackSample]
     let isPersonalBest: Bool
 
+    @State private var selectedFormat: ShareCardFormat = .story9x16
     @State private var renderedImage: UIImage?
+    @State private var didCopyHashtags: Bool = false
+
+    private static let shareHashtags = "#SnowTrackPro #スキー #スノーボード #skiing #snowboarding"
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
-                cardPreview
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .shadow(color: .cyan.opacity(0.25), radius: 18, y: 8)
+            ScrollView {
+                VStack(spacing: 16) {
+                    Picker("share.format.picker", selection: $selectedFormat) {
+                        ForEach(ShareCardFormat.allCases) { format in
+                            Text(format.titleKey).tag(format)
+                        }
+                    }
+                    .pickerStyle(.segmented)
                     .padding(.horizontal)
 
-                if let image = renderedImage {
-                    let swiftUIImage = Image(uiImage: image)
-                    ShareLink(
-                        item: swiftUIImage,
-                        subject: Text(session.resortNameSnapshot),
-                        message: Text("SnowTrack Pro — https://apps.apple.com/app/id6838124975"),
-                        preview: SharePreview(session.resortNameSnapshot, image: swiftUIImage)
-                    ) {
-                        Label("share.button.shareCard", systemImage: "square.and.arrow.up")
-                            .font(.headline.bold())
-                            .foregroundStyle(.black)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 54)
-                            .background(Color.cyan, in: Capsule())
+                    cardPreview
+                        .frame(maxWidth: selectedFormat == .story9x16 ? 260 : .infinity)
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .shadow(color: .cyan.opacity(0.25), radius: 18, y: 8)
+                        .padding(.horizontal)
+
+                    if let image = renderedImage {
+                        let swiftUIImage = Image(uiImage: image)
+                        ShareLink(
+                            item: swiftUIImage,
+                            subject: Text(session.resortNameSnapshot),
+                            message: Text("\(Self.shareHashtags) https://apps.apple.com/app/id6838124975"),
+                            preview: SharePreview(session.resortNameSnapshot, image: swiftUIImage)
+                        ) {
+                            Label("share.button.shareCard", systemImage: "square.and.arrow.up")
+                                .font(.headline.bold())
+                                .foregroundStyle(.black)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 54)
+                                .background(Color.cyan, in: Capsule())
+                        }
+                        .padding(.horizontal)
+                    }
+
+                    Button {
+                        UIPasteboard.general.string = Self.shareHashtags
+                        didCopyHashtags = true
+                    } label: {
+                        Label(
+                            didCopyHashtags ? "share.hashtags.copied" : "share.hashtags.copy",
+                            systemImage: didCopyHashtags ? "checkmark.circle.fill" : "doc.on.doc"
+                        )
+                        .font(.subheadline.bold())
+                        .foregroundStyle(didCopyHashtags ? .green : .cyan)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 44)
+                        .background(Color.white.opacity(0.08), in: Capsule())
                     }
                     .padding(.horizontal)
                 }
-
-                Spacer()
+                .padding(.vertical)
             }
-            .padding(.top)
             .background(Color.black.ignoresSafeArea())
             .navigationTitle("share.sheet.title")
             .navigationBarTitleDisplayMode(.inline)
@@ -57,6 +196,9 @@ struct SessionShareCardSheet: View {
             .onAppear {
                 renderCardImage()
             }
+            .onChange(of: selectedFormat) { _, _ in
+                renderCardImage()
+            }
         }
     }
 
@@ -65,17 +207,21 @@ struct SessionShareCardSheet: View {
             session: session,
             samples: samples,
             isPersonalBest: isPersonalBest,
+            format: selectedFormat,
             locale: locale
         )
     }
 
     @MainActor
     private func renderCardImage() {
-        let renderer = ImageRenderer(
-            content: cardPreview
-                .frame(width: 360)
-                .environment(\.locale, locale)
-        )
+        let targetWidth: CGFloat = 360
+        let content: AnyView = switch selectedFormat {
+        case .story9x16:
+            AnyView(cardPreview.frame(width: targetWidth, height: 640).environment(\.locale, locale))
+        case .compact:
+            AnyView(cardPreview.frame(width: targetWidth).environment(\.locale, locale))
+        }
+        let renderer = ImageRenderer(content: content)
         renderer.scale = 3.0
         renderedImage = renderer.uiImage
     }
@@ -86,15 +232,27 @@ private struct SessionShareCardCanvas: View {
     let session: SkiSessionRecord
     let samples: [TrackSample]
     let isPersonalBest: Bool
+    let format: ShareCardFormat
     let locale: Locale
 
     private var formatter: MeasurementFormatHelper {
         MeasurementFormatHelper(locale: locale)
     }
 
+    private var qrCodeImage: UIImage? {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data("https://apps.apple.com/app/id6838124975".utf8)
+        filter.correctionLevel = "M"
+        guard let output = filter.outputImage else { return nil }
+        let scaled = output.transformed(by: CGAffineTransform(scaleX: 6, y: 6))
+        let context = CIContext()
+        guard let cgImage = context.createCGImage(scaled, from: scaled.extent) else { return nil }
+        return UIImage(cgImage: cgImage)
+    }
+
     var body: some View {
         let maxSpeed = formatter.formattedSpeed(kilometersPerHour: session.maxSpeedKilometersPerHour)
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: format == .story9x16 ? 22 : 16) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(session.resortNameSnapshot)
@@ -115,13 +273,17 @@ private struct SessionShareCardCanvas: View {
                 }
             }
 
+            if format == .story9x16 {
+                Spacer(minLength: 4)
+            }
+
             if samples.count >= 2 {
                 TrackPathSilhouette(samples: samples)
                     .stroke(
                         LinearGradient(colors: [.blue, .cyan, .yellow, .red], startPoint: .top, endPoint: .bottom),
                         style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
                     )
-                    .frame(height: 110)
+                    .frame(height: format == .story9x16 ? 190 : 110)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity)
                     .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 14))
@@ -129,7 +291,7 @@ private struct SessionShareCardCanvas: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(maxSpeed.value)
-                    .font(.system(size: 52, weight: .heavy, design: .rounded))
+                    .font(.system(size: format == .story9x16 ? 60 : 52, weight: .heavy, design: .rounded))
                     .foregroundStyle(.cyan)
                 Text(maxSpeed.unit)
                     .font(.headline.bold())
@@ -146,20 +308,35 @@ private struct SessionShareCardCanvas: View {
                 ShareStatPill(titleKey: "metric.runs", value: "\(session.runCount)")
             }
 
-            HStack {
+            if format == .story9x16 {
+                Spacer(minLength: 4)
+            }
+
+            HStack(spacing: 10) {
                 Image(systemName: "figure.skiing.downhill")
                     .foregroundStyle(.cyan)
-                Text("SnowTrack Pro")
-                    .font(.caption.bold())
-                    .foregroundStyle(.white.opacity(0.85))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("SnowTrack Pro")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white.opacity(0.9))
+                    Text("share.card.tagline")
+                        .font(.caption2)
+                        .foregroundStyle(.white.opacity(0.55))
+                }
                 Spacer()
-                Text("share.card.tagline")
-                    .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.5))
+                if let qr = qrCodeImage {
+                    Image(uiImage: qr)
+                        .interpolation(.none)
+                        .resizable()
+                        .frame(width: 44, height: 44)
+                        .padding(3)
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 6))
+                }
             }
             .padding(.top, 4)
         }
         .padding(22)
+        .aspectRatio(format == .story9x16 ? (9.0 / 16.0) : nil, contentMode: .fit)
         .background(
             LinearGradient(
                 colors: [Color(red: 0.04, green: 0.09, blue: 0.18), Color.black],

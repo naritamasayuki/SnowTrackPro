@@ -25,6 +25,17 @@ struct TrackingDashboardView: View {
                 VStack(spacing: 16) {
                     headerStatusRow
 
+                    if !viewModel.isTracking {
+                        Group {
+                            if isAdSuppressed {
+                                Color.clear
+                            } else {
+                                AdBannerSlotView()
+                            }
+                        }
+                        .frame(minHeight: 50)
+                    }
+
                     if viewModel.isTracking {
                         TimelineView(.periodic(from: .now, by: 5)) { context in
                             if viewModel.isWaitingForGPS(now: context.date) {
@@ -41,17 +52,6 @@ struct TrackingDashboardView: View {
                     speedHeroCard
 
                     metricsGrid
-
-                    if !viewModel.isTracking {
-                        Group {
-                            if isAdSuppressed {
-                                Color.clear
-                            } else {
-                                AdBannerSlotView()
-                            }
-                        }
-                        .frame(minHeight: 50)
-                    }
 
                     TrackMapView(
                         samples: viewModel.samples,
@@ -130,6 +130,12 @@ struct TrackingDashboardView: View {
                 try? await Task.sleep(for: .seconds(5))
                 guard !Task.isCancelled else { return }
                 isAdSuppressed = false
+            }
+            .sheet(item: Binding(
+                get: { viewModel.lastCompletedSession },
+                set: { viewModel.lastCompletedSession = $0 }
+            )) { completed in
+                SessionResultSheetView(session: completed, samples: viewModel.samples)
             }
         }
     }

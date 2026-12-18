@@ -9,14 +9,21 @@ struct AnonymousFeedbackView: View {
     @State private var selectedCategory: FeedbackCategory = .resortRequest
     @State private var messageText: String = ""
     @State private var isSending: Bool = false
+    @State private var lastSentAt: Date?
     @State private var showSuccessAlert: Bool = false
     @State private var errorMessage: String?
 
     private let maxCharacters = 1000
+    private let cooldownSeconds: TimeInterval = 60
     private let service = AnonymousFeedbackService()
 
+    private var isCoolingDown: Bool {
+        guard let lastSentAt else { return false }
+        return Date().timeIntervalSince(lastSentAt) < cooldownSeconds
+    }
+
     private var canSubmit: Bool {
-        !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSending
+        !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSending && !isCoolingDown
     }
 
     var body: some View {
@@ -163,6 +170,7 @@ struct AnonymousFeedbackView: View {
             defer { isSending = false }
             do {
                 try await service.submit(category: category, message: text, locale: currentLocale)
+                lastSentAt = Date()
                 showSuccessAlert = true
             } catch let feedbackError as AnonymousFeedbackError {
                 switch feedbackError {

@@ -1770,25 +1770,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only your selected category, message, and app version are sent to the developer. Your name, email address, device ID, and location data are never included."
+            "value": "Only your selected category, message text, and app version are sent to the developer via FormSubmit. Please do not include personal information (name, email, location) in your message. FormSubmit receives your IP address during transmission."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "送信されるのは「カテゴリ・ご入力内容・アプリバージョン」のみです。お名前・メールアドレス・端末識別子・位置情報などは一切送信されません。"
+            "value": "送信するのはカテゴリ・ご入力内容・アプリバージョンのみで、外部サービス FormSubmit を経由して開発者にメールで届きます。お名前・メールアドレス・位置情報などは本文に書かないでください（送信時の通信元 IP アドレスは FormSubmit が受け取ります）。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅发送您选择的类别、输入内容和应用版本，绝不会包含姓名、邮箱、设备标识符或位置信息。"
+            "value": "仅发送类别、输入内容和应用版本，并通过第三方服务 FormSubmit 发送给开发者。请勿在正文中填写姓名、邮箱或位置等个人信息（传输时的 IP 地址将由 FormSubmit 接收）。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "僅傳送您選擇的類別、輸入內容與應用程式版本，絕不會包含姓名、電子郵件、裝置識別碼或位置資訊。"
+            "value": "僅傳送類別、輸入內容與應用程式版本，並透過第三方服務 FormSubmit 傳送給開發者。請勿在內文中填寫姓名、電子郵件或位置等個人資訊（傳輸時的 IP 位址將由 FormSubmit 接收）。"
           }
         }
       }
@@ -1798,25 +1798,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "100% Anonymous — No Personal Info Sent"
+            "value": "Sent Anonymously via FormSubmit"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "完全匿名・個人情報は一切送信されません"
+            "value": "匿名で送信されます（FormSubmit 経由）"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "完全匿名 — 不收集任何个人信息"
+            "value": "通过 FormSubmit 匿名发送"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "完全匿名 — 不收集任何個人資訊"
+            "value": "透過 FormSubmit 匿名傳送"
           }
         }
       }
@@ -3457,6 +3457,34 @@
         }
       }
     },
+    "metric.turns": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turns"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ターン数"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转弯次数"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉彎次數"
+          }
+        }
+      }
+    },
     "metric.verticalDrop": {
       "localizations": {
         "en": {
@@ -4755,6 +4783,62 @@
         }
       }
     },
+    "result.nav.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s Result"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本日のリザルト"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日滑行战绩"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日滑行戰績"
+          }
+        }
+      }
+    },
+    "result.title.saved": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session Saved"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑走ログを保存しました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑行记录已保存"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑行記錄已儲存"
+          }
+        }
+      }
+    },
     "season.pbSpeed": {
       "localizations": {
         "en": {
@@ -4895,6 +4979,34 @@
         }
       }
     },
+    "share.button.openResultShare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share Result Image (9:16 / Card)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SNS リザルト画像を作成・シェア"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成并分享战绩图 (9:16 / 卡片)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "製作並分享戰績圖 (9:16 / 卡片)"
+          }
+        }
+      }
+    },
     "share.button.shareCard": {
       "localizations": {
         "en": {
@@ -4947,6 +5059,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "口袋自動記錄"
+          }
+        }
+      }
+    },
+    "share.format.card": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact Card"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパクトカード"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紧凑卡片"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精簡卡片"
+          }
+        }
+      }
+    },
+    "share.format.picker": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レイアウト"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版式"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版式"
+          }
+        }
+      }
+    },
+    "share.format.story": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "9:16 Story / TikTok"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "縦型 9:16 (SNSストーリー)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "竖屏 9:16 (短视频/快拍)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直式 9:16 (限時動態/短影音)"
+          }
+        }
+      }
+    },
+    "share.hashtags.copied": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hashtags Copied!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハッシュタグをコピーしました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制话题标签"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已複製主題標籤"
+          }
+        }
+      }
+    },
+    "share.hashtags.copy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Hashtags (#SnowTrackPro)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハッシュタグをコピー (#SnowTrackPro)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制话题标签 (#SnowTrackPro)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製主題標籤 (#SnowTrackPro)"
           }
         }
       }

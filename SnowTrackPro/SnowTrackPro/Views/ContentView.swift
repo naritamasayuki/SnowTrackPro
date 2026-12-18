@@ -49,8 +49,7 @@ struct ContentView: View {
                     return true
                 case .stop:
                     guard viewModel.isTracking else { return false }
-                    viewModel.finishSession(modelContext: context)
-                    return true
+                    return viewModel.finishSession(modelContext: context)
                 }
             }
             if let pending = intentRouter.pending {

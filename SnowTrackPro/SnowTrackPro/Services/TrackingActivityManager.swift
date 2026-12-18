@@ -10,16 +10,20 @@ final class TrackingActivityManager {
     private var activeActivityID: String?
     private var updateTask: Task<Void, Never>?
 
-    /// 強制終了やクラッシュで残存した Live Activity を終了する（現在の計測分は除外）
+    /// 強制終了やクラッシュで残存した Live Activity を終了する（呼び出し時点で確定した対象のみを終了）
     func endOrphanedActivities() {
         let currentID = activeActivityID
+        let orphanIDs = Activity<SnowTrackActivityAttributes>.activities
+            .map(\.id)
+            .filter { $0 != currentID }
+        guard !orphanIDs.isEmpty else { return }
         Task.detached {
-            let orphans = Activity<SnowTrackActivityAttributes>.activities.filter { $0.id != currentID }
-            guard !orphans.isEmpty else { return }
-            for orphan in orphans {
-                await orphan.end(nil, dismissalPolicy: .immediate)
+            for targetID in orphanIDs {
+                if let orphan = Activity<SnowTrackActivityAttributes>.activities.first(where: { $0.id == targetID }) {
+                    await orphan.end(nil, dismissalPolicy: .immediate)
+                }
             }
-            AppLogger.tracking.info("残存していた Live Activity を終了しました（件数: \(orphans.count)）")
+            AppLogger.tracking.info("残存していた Live Activity を終了しました（件数: \(orphanIDs.count)）")
         }
     }
 

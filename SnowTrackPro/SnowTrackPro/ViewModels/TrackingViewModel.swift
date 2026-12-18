@@ -29,13 +29,17 @@ final class TrackingViewModel {
         stateMachine.maxSkiSpeedKmh > 0 ? stateMachine.maxSkiSpeedKmh : summary.maxSpeedKilometersPerHour
     }
 
-    /// 表示・保存に使う獲得標高差（滑走中の3mヒステリシス積算を優先し、未算出時は全体集計へフォールバック）
+    /// 表示・保存に使う獲得標高差（滑走中の3mヒステリシス積算からスキー場範囲外の下降を除外。滑走0日は0m）
     var verticalDropMeters: Double {
-        stateMachine.skiVerticalDropMeters > 0 ? stateMachine.skiVerticalDropMeters : summary.verticalDropMeters
+        max(0, stateMachine.skiVerticalDropMeters - excludedOffResortDropMeters)
     }
 
     /// 最後に有効なGPSサンプルを受信した時刻
     private(set) var lastValidSampleAt: Date?
+    /// 計測終了直後に「今日のリザルト」シートを表示するための確定済みセッション
+    var lastCompletedSession: SkiSessionRecord?
+    /// スキー場範囲外（帰りの車等）で誤って滑走判定された下降標高差の除外累積
+    private var excludedOffResortDropMeters: Double = 0
 
     /// 計測中に30秒以上有効なGPSサンプルが途絶えているか（View の TimelineView から now を渡して評価する）
     func isWaitingForGPS(now: Date) -> Bool {
@@ -325,6 +329,7 @@ final class TrackingViewModel {
             activeSessionRecord = nil
             activeModelContext = nil
             lastFlushedSampleCount = 0
+            lastCompletedSession = record
             statusBannerMessage = String(localized: "tracking.savedSuccess")
             AppLogger.persistence.info("滑走セッションを確定保存しました（ポイント数: \(record.trackPoints.count)）")
         } catch {
@@ -415,10 +420,29 @@ final class TrackingViewModel {
         }
 
         let previousState = activityState
+        let dropBefore = stateMachine.skiVerticalDropMeters
         activityState = stateMachine.ingest(
             sample,
             barometerRelativeAltitudeMeters: barometerService.latestRelativeAltitudeMeters
         )
+        let addedDrop = stateMachine.skiVerticalDropMeters - dropBefore
+        if addedDrop > 0 {
+            let isOffResort: Bool = {
+                guard let resort = detectedResort else {
+                    return resortMatcher.matchResort(latitude: sample.latitude, longitude: sample.longitude) == nil
+                }
+                let distance = ResortMatcher.haversineDistanceMeters(
+                    lat1: sample.latitude,
+                    lon1: sample.longitude,
+                    lat2: resort.latitude,
+                    lon2: resort.longitude
+                )
+                return distance > resort.radiusMeters + 2_000
+            }()
+            if isOffResort {
+                excludedOffResortDropMeters += addedDrop
+            }
+        }
         if activityState != previousState {
             locationService.updatePowerMode(for: activityState)
             if activityState == .skiing {
@@ -477,6 +501,7 @@ final class TrackingViewModel {
         lastFlushedSampleCount = 0
         lastMapRebuildSampleCount = 0
         lastValidSampleAt = nil
+        excludedOffResortDropMeters = 0
     }
 
     #if DEBUG

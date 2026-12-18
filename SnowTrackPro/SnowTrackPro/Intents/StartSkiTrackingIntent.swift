@@ -21,6 +21,7 @@ final class IntentRouter {
         if let handler {
             return handler(request)
         }
+        guard request == .start else { return false }
         pending = request
         return true
     }

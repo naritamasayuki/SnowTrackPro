@@ -975,21 +975,6 @@
     "summitElevationMeters": 1300
   },
   {
-    "id": "hakuba-47",
-    "names": {
-      "ja": "Hakuba47 ウィンタースポーツパーク",
-      "en": "Hakuba47 Winter Sports Park",
-      "zh-Hans": "白马47冬季运动公园",
-      "zh-Hant": "白馬47冬季運動公園"
-    },
-    "countryCode": "JP",
-    "latitude": 36.6789,
-    "longitude": 137.835,
-    "radiusMeters": 4500,
-    "baseElevationMeters": 820,
-    "summitElevationMeters": 1614
-  },
-  {
     "id": "kashimayari",
     "names": {
       "ja": "鹿島槍スキー場",
