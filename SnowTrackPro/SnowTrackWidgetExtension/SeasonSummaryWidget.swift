@@ -42,18 +42,24 @@ struct SeasonSummaryWidget: Widget {
                 .containerBackground(.black, for: .widget)
         }
         .configurationDisplayName("SnowTrack Pro")
-        .description("Season total distance, vertical drop, and top speed.")
+        .description("widget.description")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
 private struct SeasonSummaryWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.locale) private var locale
     let entry: SeasonSummaryEntry
 
+    private var formatter: MeasurementFormatHelper {
+        MeasurementFormatHelper(locale: locale)
+    }
+
     var body: some View {
-        let km = entry.snapshot.totalDistanceMeters / 1000.0
-        let drop = Int(entry.snapshot.totalVerticalDropMeters.rounded())
+        let distanceText = formatter.formattedDistance(meters: entry.snapshot.totalDistanceMeters)
+        let elevationText = formatter.formattedElevation(meters: entry.snapshot.totalVerticalDropMeters)
+        let speed = formatter.formattedSpeed(kilometersPerHour: entry.snapshot.bestSpeedKmh)
 
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
@@ -65,12 +71,21 @@ private struct SeasonSummaryWidgetView: View {
                 Spacer()
             }
 
-            if family == .systemSmall {
+            if entry.snapshot.sessionCount == 0 {
                 Spacer()
-                Text(String(format: "%.1f km", km))
+                Text("widget.empty")
+                    .font(.caption.bold())
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer()
+            } else if family == .systemSmall {
+                Spacer()
+                Text(distanceText)
                     .font(.title2.bold().monospacedDigit())
                     .foregroundStyle(.cyan)
-                Text(String(format: "↓ %ld m · %.1f km/h", drop, entry.snapshot.bestSpeedKmh))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Text("↓ \(elevationText) · \(speed.value) \(speed.unit)")
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -78,18 +93,18 @@ private struct SeasonSummaryWidgetView: View {
             } else {
                 Spacer()
                 HStack(spacing: 12) {
-                    widgetStat(label: "KM", value: String(format: "%.1f", km), color: .cyan)
-                    widgetStat(label: "DROP (m)", value: "\(drop)", color: .green)
-                    widgetStat(label: "MAX km/h", value: String(format: "%.1f", entry.snapshot.bestSpeedKmh), color: .yellow)
+                    widgetStat(labelKey: "widget.stat.distance", value: distanceText, color: .cyan)
+                    widgetStat(labelKey: "widget.stat.drop", value: elevationText, color: .green)
+                    widgetStat(labelKey: "widget.stat.maxSpeed", value: "\(speed.value) \(speed.unit)", color: .yellow)
                 }
             }
         }
         .padding(4)
     }
 
-    private func widgetStat(label: String, value: String, color: Color) -> some View {
+    private func widgetStat(labelKey: LocalizedStringKey, value: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label)
+            Text(labelKey)
                 .font(.caption2.bold())
                 .foregroundStyle(.secondary)
             Text(value)

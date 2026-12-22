@@ -137,8 +137,10 @@ struct AdBannerSlotView: View {
     private var bannerContent: some View {
         #if canImport(GoogleMobileAds)
         if adMobController.isReadyForAds && !adDidFailToLoad {
+            let adSize = currentOrientationAnchoredAdaptiveBanner(width: Self.adaptiveBannerWidth())
             GoogleAdMobBannerRepresentable(
                 adUnitID: AdMobConfiguration.effectiveBannerAdUnitId,
+                adSize: adSize,
                 onAdFailed: {
                     adDidFailToLoad = true
                 },
@@ -147,7 +149,7 @@ struct AdBannerSlotView: View {
                 }
             )
             .frame(maxWidth: .infinity)
-            .frame(height: 50)
+            .frame(height: max(50, adSize.size.height))
             .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .accessibilityLabel("ad.accessibilityLabel")
         } else {
@@ -164,6 +166,17 @@ struct AdBannerSlotView: View {
         fallbackTipBanner
         #endif
     }
+
+    #if canImport(GoogleMobileAds)
+    private static func adaptiveBannerWidth() -> CGFloat {
+        let windowWidth = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)?
+            .bounds.width ?? 360
+        return max(320, windowWidth - 32)
+    }
+    #endif
 
     /// 初期化待機中・オフライン（ゲレンデ圏外）・広告取得失敗時に表示するフォールバックバナー
     private var fallbackTipBanner: some View {
@@ -189,6 +202,7 @@ struct AdBannerSlotView: View {
 /// Google Mobile Ads SDK (v13+) の BannerView を SwiftUI から利用するためのラッパー
 private struct GoogleAdMobBannerRepresentable: UIViewRepresentable {
     let adUnitID: String
+    let adSize: AdSize
     let onAdFailed: () -> Void
     let onAdLoaded: () -> Void
 
@@ -197,7 +211,7 @@ private struct GoogleAdMobBannerRepresentable: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> BannerView {
-        let banner = BannerView(adSize: AdSizeBanner)
+        let banner = BannerView(adSize: adSize)
         banner.adUnitID = adUnitID
         banner.delegate = context.coordinator
         banner.rootViewController = Self.activeRootViewController()

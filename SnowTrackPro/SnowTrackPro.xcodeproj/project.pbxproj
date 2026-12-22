@@ -20,8 +20,6 @@
 		C10A00000000000000000001 /* SlideToStopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10A00000000000000000001 /* SlideToStopView.swift */; };
 		C10B00000000000000000001 /* SessionHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10B00000000000000000001 /* SessionHistoryView.swift */; };
 		C10D00000000000000000001 /* LegalLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10D00000000000000000001 /* LegalLinks.swift */; };
-		C10E00000000000000000001 /* ProPurchaseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10E00000000000000000001 /* ProPurchaseStore.swift */; };
-		C10F00000000000000000001 /* ProUpgradeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10F00000000000000000001 /* ProUpgradeSheet.swift */; };
 		C11000000000000000000001 /* AdBannerSlotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11000000000000000000001 /* AdBannerSlotView.swift */; };
 		C12000000000000000000001 /* AnonymousFeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12000000000000000000001 /* AnonymousFeedbackView.swift */; };
 		C11100000000000000000001 /* MotionTurnService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11100000000000000000001 /* MotionTurnService.swift */; };
@@ -45,6 +43,8 @@
 		C30300000000000000000001 /* SeasonSummaryWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30300000000000000000001 /* SeasonSummaryWidget.swift */; };
 		C31900000000000000000001 /* SnowTrackActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11900000000000000000001 /* SnowTrackActivityAttributes.swift */; };
 		C31A00000000000000000001 /* SeasonWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11A00000000000000000001 /* SeasonWidgetStore.swift */; };
+		C31B00000000000000000001 /* MeasurementFormatHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30600000000000000000001 /* MeasurementFormatHelper.swift */; };
+		C31C00000000000000000001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B30700000000000000000001 /* Localizable.xcstrings */; };
 		D00000000000000000000010 /* SnowTrackWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D00000000000000000000005 /* SnowTrackWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -85,8 +85,6 @@
 		B10A00000000000000000001 /* SlideToStopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/SlideToStopView.swift; sourceTree = "<group>"; };
 		B10B00000000000000000001 /* SessionHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/SessionHistoryView.swift; sourceTree = "<group>"; };
 		B10D00000000000000000001 /* LegalLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/LegalLinks.swift; sourceTree = "<group>"; };
-		B10E00000000000000000001 /* ProPurchaseStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/ProPurchaseStore.swift; sourceTree = "<group>"; };
-		B10F00000000000000000001 /* ProUpgradeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/ProUpgradeSheet.swift; sourceTree = "<group>"; };
 		B11000000000000000000001 /* AdBannerSlotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/AdBannerSlotView.swift; sourceTree = "<group>"; };
 		B12000000000000000000001 /* AnonymousFeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/AnonymousFeedbackView.swift; sourceTree = "<group>"; };
 		B11100000000000000000001 /* MotionTurnService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/MotionTurnService.swift; sourceTree = "<group>"; };
@@ -112,6 +110,8 @@
 		B30300000000000000000001 /* SeasonSummaryWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonSummaryWidget.swift; sourceTree = "<group>"; };
 		B30400000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B30500000000000000000001 /* SnowTrackWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SnowTrackWidgetExtension.entitlements; sourceTree = "<group>"; };
+		B30600000000000000000001 /* MeasurementFormatHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../Packages/SnowTrackCore/Sources/SnowTrackCore/Services/MeasurementFormatHelper.swift; sourceTree = "<group>"; };
+		B30700000000000000000001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -166,8 +166,6 @@
 				B10A00000000000000000001 /* SlideToStopView.swift */,
 				B10B00000000000000000001 /* SessionHistoryView.swift */,
 				B10D00000000000000000001 /* LegalLinks.swift */,
-				B10E00000000000000000001 /* ProPurchaseStore.swift */,
-				B10F00000000000000000001 /* ProUpgradeSheet.swift */,
 				B11000000000000000000001 /* AdBannerSlotView.swift */,
 				B12000000000000000000001 /* AnonymousFeedbackView.swift */,
 				B11100000000000000000001 /* MotionTurnService.swift */,
@@ -199,6 +197,8 @@
 				B30300000000000000000001 /* SeasonSummaryWidget.swift */,
 				B30400000000000000000001 /* Info.plist */,
 				B30500000000000000000001 /* SnowTrackWidgetExtension.entitlements */,
+				B30600000000000000000001 /* MeasurementFormatHelper.swift */,
+				B30700000000000000000001 /* Localizable.xcstrings */,
 			);
 			path = SnowTrackWidgetExtension;
 			sourceTree = "<group>";
@@ -298,6 +298,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C31C00000000000000000001 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -319,8 +320,6 @@
 				C10A00000000000000000001 /* SlideToStopView.swift in Sources */,
 				C10B00000000000000000001 /* SessionHistoryView.swift in Sources */,
 				C10D00000000000000000001 /* LegalLinks.swift in Sources */,
-				C10E00000000000000000001 /* ProPurchaseStore.swift in Sources */,
-				C10F00000000000000000001 /* ProUpgradeSheet.swift in Sources */,
 				C11000000000000000000001 /* AdBannerSlotView.swift in Sources */,
 				C12000000000000000000001 /* AnonymousFeedbackView.swift in Sources */,
 				C11100000000000000000001 /* MotionTurnService.swift in Sources */,
@@ -347,6 +346,7 @@
 				C30300000000000000000001 /* SeasonSummaryWidget.swift in Sources */,
 				C31900000000000000000001 /* SnowTrackActivityAttributes.swift in Sources */,
 				C31A00000000000000000001 /* SeasonWidgetStore.swift in Sources */,
+				C31B00000000000000000001 /* MeasurementFormatHelper.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -411,7 +411,7 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.5.4;
+				MARKETING_VERSION = 1.5.5;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -441,7 +441,7 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.5.4;
+				MARKETING_VERSION = 1.5.5;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -470,7 +470,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.5.4;
+				MARKETING_VERSION = 1.5.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.naritamasayuki.SnowTrackPro.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -496,7 +496,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.5.4;
+				MARKETING_VERSION = 1.5.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.naritamasayuki.SnowTrackPro.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

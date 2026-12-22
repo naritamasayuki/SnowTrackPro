@@ -6,6 +6,10 @@ import WidgetKit
 struct SnowTrackLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SnowTrackActivityAttributes.self) { context in
+            let formatter = MeasurementFormatHelper(locale: .current)
+            let speed = formatter.formattedSpeed(kilometersPerHour: context.state.currentSpeedKmh)
+            let distanceText = formatter.formattedDistance(meters: context.state.distanceMeters)
+
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
@@ -16,15 +20,15 @@ struct SnowTrackLiveActivity: Widget {
                             .lineLimit(1)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(String(format: "%.1f", context.state.currentSpeedKmh))
+                        Text(speed.value)
                             .font(.system(.title, design: .rounded).bold())
                             .monospacedDigit()
                             .foregroundStyle(.cyan)
-                        Text("km/h")
+                        Text(speed.unit)
                             .font(.caption2.bold())
                             .foregroundStyle(.secondary)
                     }
-                    Text(String(format: "%.2f km · %ld", context.state.distanceMeters / 1000, context.state.runCount))
+                    Text("\(distanceText) · \(context.state.runCount)")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -49,7 +53,12 @@ struct SnowTrackLiveActivity: Widget {
             .activityBackgroundTint(Color.black.opacity(0.88))
             .activitySystemActionForegroundColor(.cyan)
         } dynamicIsland: { context in
-            DynamicIsland {
+            let formatter = MeasurementFormatHelper(locale: .current)
+            let speed = formatter.formattedSpeed(kilometersPerHour: context.state.currentSpeedKmh)
+            let distanceText = formatter.formattedDistance(meters: context.state.distanceMeters)
+            let compactSpeed = formatter.usesImperialUnits ? context.state.currentSpeedKmh * 0.621371 : context.state.currentSpeedKmh
+
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     Label(context.state.resortName, systemImage: "figure.skiing.downhill")
                         .font(.caption2.bold())
@@ -63,11 +72,11 @@ struct SnowTrackLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack {
-                        Text(String(format: "%.1f km/h", context.state.currentSpeedKmh))
+                        Text("\(speed.value) \(speed.unit)")
                             .font(.title3.bold().monospacedDigit())
                             .foregroundStyle(.cyan)
                         Spacer()
-                        Text(String(format: "%.2f km · %ld", context.state.distanceMeters / 1000, context.state.runCount))
+                        Text("\(distanceText) · \(context.state.runCount)")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
@@ -76,7 +85,7 @@ struct SnowTrackLiveActivity: Widget {
                 Image(systemName: "figure.skiing.downhill")
                     .foregroundStyle(.cyan)
             } compactTrailing: {
-                Text(String(format: "%.0f", context.state.currentSpeedKmh))
+                Text(String(format: "%.0f", compactSpeed))
                     .font(.caption.bold().monospacedDigit())
                     .foregroundStyle(.cyan)
             } minimal: {
