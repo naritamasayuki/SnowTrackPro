@@ -9,7 +9,7 @@ struct OnboardingView: View {
         VStack(spacing: 0) {
             HStack {
                 Spacer()
-                if currentPage < 2 {
+                if currentPage < 3 {
                     Button("onboarding.skip") {
                         onComplete()
                     }
@@ -42,11 +42,18 @@ struct OnboardingView: View {
                     descriptionKey: "onboarding.page3.description",
                     tag: 2
                 )
+                onboardingPage(
+                    icon: "sparkles.rectangle.stack.fill",
+                    iconColor: .cyan,
+                    titleKey: "onboarding.page4.title",
+                    descriptionKey: "onboarding.page4.description",
+                    tag: 3
+                )
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
 
             Button {
-                if currentPage < 2 {
+                if currentPage < 3 {
                     withAnimation {
                         currentPage += 1
                     }
@@ -54,7 +61,7 @@ struct OnboardingView: View {
                     onComplete()
                 }
             } label: {
-                Text(currentPage < 2 ? "onboarding.next" : "onboarding.start")
+                Text(currentPage < 3 ? "onboarding.next" : "onboarding.start")
                     .font(.headline.weight(.heavy))
                     .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)

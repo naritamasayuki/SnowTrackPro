@@ -9,6 +9,7 @@ struct TrackingDashboardView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(AdMobController.self) private var adMobController
 
     @ScaledMetric(relativeTo: .largeTitle) private var speedFontSize: CGFloat = 72
     @State private var isAdSuppressed: Bool = false
@@ -133,7 +134,13 @@ struct TrackingDashboardView: View {
             }
             .sheet(item: Binding(
                 get: { viewModel.lastCompletedSession },
-                set: { viewModel.lastCompletedSession = $0 }
+                set: { newValue in
+                    let didDismissResult = viewModel.lastCompletedSession != nil && newValue == nil
+                    viewModel.lastCompletedSession = newValue
+                    if didDismissResult {
+                        adMobController.presentResultInterstitialIfEligible()
+                    }
+                }
             )) { completed in
                 SessionResultSheetView(session: completed, samples: viewModel.samples)
             }

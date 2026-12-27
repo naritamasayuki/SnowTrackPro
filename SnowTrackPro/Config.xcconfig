@@ -1,0 +1,2 @@
+// リポジトリに含めない Secrets.xcconfig.local が存在する場合のみ読み込む（Xcode / CI 両対応）
+#include? "Secrets.xcconfig.local"

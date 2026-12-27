@@ -6,16 +6,17 @@ import Testing
 struct AnonymousFeedbackServiceTests {
     @Test("リクエストに個人情報キーが含まれず、期待通りのFormSubmit形式になる")
     func buildRequestExcludesPersonalInfo() throws {
-        let service = AnonymousFeedbackService()
+        let testEndpoint = try #require(URL(string: "https://formsubmit.co/ajax/testtoken123"))
+        let service = AnonymousFeedbackService(endpointURL: testEndpoint)
         let request = try service.buildRequest(
             category: .resortRequest,
             message: "白馬乗鞍温泉スキー場を追加してほしいです。",
-            appVersion: "1.5.3 (1)",
+            appVersion: "1.5.6 (1)",
             locale: Locale(identifier: "ja_JP")
         )
 
         #expect(request.httpMethod == "POST")
-        #expect(request.url == AnonymousFeedbackService.endpointURL)
+        #expect(request.url == testEndpoint)
         #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
 
         let body = try #require(request.httpBody)
@@ -23,7 +24,7 @@ struct AnonymousFeedbackServiceTests {
 
         #expect(json["category"] == "スキー場追加・修正")
         #expect(json["message"] == "白馬乗鞍温泉スキー場を追加してほしいです。")
-        #expect(json["appVersion"] == "1.5.3 (1)")
+        #expect(json["appVersion"] == "1.5.6 (1)")
         #expect(json["_captcha"] == "false")
         #expect(json["_template"] == "table")
         #expect((json["_subject"] ?? "").contains("SnowTrack Pro"))

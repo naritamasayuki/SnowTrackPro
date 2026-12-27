@@ -15,8 +15,11 @@ enum AdMobConfiguration {
     /// AdMob アプリ ID（Info.plist の GADApplicationIdentifier と一致させる）
     static let appId = "ca-app-pub-4261439423960578~9967695096"
 
-    /// 本番用バナー広告ユニット ID（標準 320x50）
+    /// 本番用バナー広告ユニット ID（標準 / アダプティブ）
     static let bannerAdUnitId = "ca-app-pub-4261439423960578/1944579891"
+
+    /// 本番用インタースティシャル広告ユニット ID（リザルト画面終了時・1日1回上限）
+    static let interstitialAdUnitId = "ca-app-pub-4261439423960578/3597110284"
 
     /// 実際に広告リクエストで使用するバナー広告ユニット ID（DEBUG 時は Google 公式テスト ID を自動使用）
     static var effectiveBannerAdUnitId: String {
@@ -24,6 +27,15 @@ enum AdMobConfiguration {
         return "ca-app-pub-3940256099942544/2934735716"
         #else
         return bannerAdUnitId
+        #endif
+    }
+
+    /// 実際に広告リクエストで使用するインタースティシャル広告ユニット ID（DEBUG 時は Google 公式テスト ID を自動使用）
+    static var effectiveInterstitialAdUnitId: String {
+        #if DEBUG
+        return "ca-app-pub-3940256099942544/4411468910"
+        #else
+        return interstitialAdUnitId
         #endif
     }
 }
@@ -44,15 +56,21 @@ enum LegacyPurchaseChecker {
     }
 }
 
-/// UMP（GDPR 同意）→ ATT → Google Mobile Ads SDK 初期化を直列管理し、初期化完了後にのみバナー読み込みを許可するコントローラ
+/// UMP（GDPR 同意）→ ATT → Google Mobile Ads SDK 初期化とインタースティシャル（1日1回上限）を管理するコントローラ
 @MainActor
 @Observable
-final class AdMobController {
+final class AdMobController: NSObject {
+    private static let lastInterstitialShownKey = "admob.lastResultInterstitialShownAt"
+
     private(set) var isReadyForAds: Bool = false
     private(set) var isLegacyAdFree: Bool = false
     private var legacyCheckTask: Task<Bool, Never>?
     private var isInitializing: Bool = false
     private var hasStartedMobileAds: Bool = false
+    private var isLoadingInterstitial: Bool = false
+    #if canImport(GoogleMobileAds)
+    private var interstitialAd: InterstitialAd?
+    #endif
 
     func initializeIfNeeded() async {
         // 最初の呼び出しで1回だけレガシー購入判定を行い、scenePhase やオンボーディング経由の同時呼び出しも同じ結果を待つ
@@ -97,12 +115,53 @@ final class AdMobController {
             await MobileAds.shared.start()
             hasStartedMobileAds = true
             isReadyForAds = true
+            preloadInterstitialIfNeeded()
         }
         #else
         await MobileAds.shared.start()
         hasStartedMobileAds = true
         isReadyForAds = true
+        preloadInterstitialIfNeeded()
         #endif
+        #endif
+    }
+
+    /// 次回のリザルト終了時に備えてインタースティシャル広告を事前読み込みする
+    func preloadInterstitialIfNeeded() {
+        #if canImport(GoogleMobileAds)
+        guard isReadyForAds, !isLegacyAdFree, interstitialAd == nil, !isLoadingInterstitial else { return }
+        isLoadingInterstitial = true
+        Task {
+            defer { isLoadingInterstitial = false }
+            do {
+                let loaded = try await InterstitialAd.load(
+                    with: AdMobConfiguration.effectiveInterstitialAdUnitId,
+                    request: Request()
+                )
+                loaded.fullScreenContentDelegate = self
+                interstitialAd = loaded
+            } catch {
+                AppLogger.tracking.warning("インタースティシャル広告の事前読み込みに失敗しました: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        #endif
+    }
+
+    /// 滑走リザルト画面を閉じた時のみ、1日1回を上限としてインタースティシャル広告を表示する
+    func presentResultInterstitialIfEligible() {
+        #if canImport(GoogleMobileAds)
+        guard isReadyForAds, !isLegacyAdFree else { return }
+        if let lastShown = UserDefaults.standard.object(forKey: Self.lastInterstitialShownKey) as? Date,
+           Calendar.current.isDateInToday(lastShown) {
+            return
+        }
+        guard let ad = interstitialAd, let rootVC = activeRootViewController() else {
+            preloadInterstitialIfNeeded()
+            return
+        }
+        interstitialAd = nil
+        UserDefaults.standard.set(Date(), forKey: Self.lastInterstitialShownKey)
+        ad.present(from: rootVC)
         #endif
     }
 
@@ -119,6 +178,23 @@ final class AdMobController {
         return top
     }
 }
+
+#if canImport(GoogleMobileAds)
+extension AdMobController: FullScreenContentDelegate {
+    nonisolated func adDidDismissFullScreenContent(_ ad: any FullScreenPresentingAd) {
+        Task { @MainActor [weak self] in
+            self?.preloadInterstitialIfNeeded()
+        }
+    }
+
+    nonisolated func ad(_ ad: any FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: any Error) {
+        Task { @MainActor [weak self] in
+            AppLogger.tracking.warning("インタースティシャル広告の表示に失敗しました: \(error.localizedDescription, privacy: .public)")
+            self?.preloadInterstitialIfNeeded()
+        }
+    }
+}
+#endif
 
 /// 全ユーザー向けの下部バナー広告領域（完全無料・広告収益モデル）
 struct AdBannerSlotView: View {

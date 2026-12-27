@@ -43,7 +43,7 @@ struct SeasonSummaryWidget: Widget {
         }
         .configurationDisplayName("SnowTrack Pro")
         .description("widget.description")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }
 
@@ -61,6 +61,61 @@ private struct SeasonSummaryWidgetView: View {
         let elevationText = formatter.formattedElevation(meters: entry.snapshot.totalVerticalDropMeters)
         let speed = formatter.formattedSpeed(kilometersPerHour: entry.snapshot.bestSpeedKmh)
 
+        if family == .accessoryCircular {
+            accessoryCircularView(distanceText: distanceText)
+        } else if family == .accessoryRectangular {
+            accessoryRectangularView(distanceText: distanceText, elevationText: elevationText, speed: speed)
+        } else {
+            homeWidgetView(distanceText: distanceText, elevationText: elevationText, speed: speed)
+        }
+    }
+
+    private func accessoryCircularView(distanceText: String) -> some View {
+        VStack(spacing: 2) {
+            Image(systemName: "figure.skiing.downhill")
+                .font(.caption.bold())
+            Text(entry.snapshot.sessionCount == 0 ? "--" : distanceText)
+                .font(.caption2.bold().monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+    }
+
+    private func accessoryRectangularView(
+        distanceText: String,
+        elevationText: String,
+        speed: (value: String, unit: String)
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Image(systemName: "figure.skiing.downhill")
+                    .font(.caption2.bold())
+                Text("SnowTrack Pro")
+                    .font(.caption2.bold())
+            }
+            if entry.snapshot.sessionCount == 0 {
+                Text("widget.empty")
+                    .font(.caption2)
+                    .lineLimit(2)
+            } else {
+                Text("\(distanceText) · \(speed.value) \(speed.unit)")
+                    .font(.caption.bold().monospacedDigit())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Text("↓ \(elevationText)")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func homeWidgetView(
+        distanceText: String,
+        elevationText: String,
+        speed: (value: String, unit: String)
+    ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: "figure.skiing.downhill")

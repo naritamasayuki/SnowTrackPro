@@ -3632,6 +3632,62 @@
         }
       }
     },
+    "onboarding.page4.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All tracking, charts, and coaching features are 100% free, supported by ads. Next, you will see a tracking permission prompt—choosing \"Allow\" helps show more relevant ski & winter gear ads while keeping your GPS logs strictly on your device."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SnowTrack Pro の全機能は広告の収益により完全無料で提供されています。次の画面で表示されるトラッキング許可で「許可」を選ぶと、興味に合った広告が表示されやすくなります（滑走ログやGPSデータが外部に送信されることはありません）。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SnowTrack Pro 的全部功能均通过广告收益免费提供。在接下来的追踪授权弹窗中选择“允许”，可为您展示更相关的广告（您的滑行记录和 GPS 数据绝不会上传至服务器）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SnowTrack Pro 的全部功能均透過廣告收益免費提供。在接下來的追蹤授權彈窗中選擇「允許」，可為您顯示更相關的廣告（您的滑行記錄與 GPS 資料絕不會上傳至伺服器）。"
+          }
+        }
+      }
+    },
+    "onboarding.page4.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free Forever with Ad Support"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全無料でご利用いただくために"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费使用与广告说明"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免費使用與廣告說明"
+          }
+        }
+      }
+    },
     "onboarding.skip": {
       "extractionState": "manual",
       "localizations": {

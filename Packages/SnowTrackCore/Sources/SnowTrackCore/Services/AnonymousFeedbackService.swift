@@ -68,13 +68,24 @@ public struct AnonymousFeedbackPayload: Encodable, Sendable {
 
 /// FormSubmit を利用して完全匿名で開発者宛てに改善要望をメール送信するサービス
 public final class AnonymousFeedbackService: Sendable {
-    public static let endpointURL = URL(string: "https://formsubmit.co/ajax/doronko.narunaru@gmail.com")!
     private static let logger = Logger(subsystem: "com.naritamasayuki.SnowTrackPro", category: "AnonymousFeedback")
 
-    private let session: URLSession
+    /// Info.plist の FeedbackFormToken（Secrets.xcconfig.local 経由で注入）から FormSubmit の匿名別名 URL を解決する
+    public static var configuredEndpointURL: URL? {
+        guard let token = Bundle.main.object(forInfoDictionaryKey: "FeedbackFormToken") as? String,
+              !token.isEmpty,
+              token.allSatisfy({ $0.isLetter || $0.isNumber }) else {
+            return nil
+        }
+        return URL(string: "https://formsubmit.co/ajax/\(token)")
+    }
 
-    public init(session: URLSession = .shared) {
+    private let session: URLSession
+    private let overrideEndpointURL: URL?
+
+    public init(session: URLSession = .shared, endpointURL: URL? = nil) {
         self.session = session
+        self.overrideEndpointURL = endpointURL
     }
 
     /// 個人情報を含まないリクエストを構築する
@@ -89,6 +100,11 @@ public final class AnonymousFeedbackService: Sendable {
             throw AnonymousFeedbackError.emptyMessage
         }
 
+        guard let endpointURL = overrideEndpointURL ?? Self.configuredEndpointURL else {
+            Self.logger.error("FeedbackFormToken が未設定のため匿名送信を中止しました")
+            throw AnonymousFeedbackError.serverError(statusCode: -1)
+        }
+
         let categoryTitle = category.localizedTitle(for: locale)
         let payload = AnonymousFeedbackPayload(
             category: categoryTitle,
@@ -99,7 +115,7 @@ public final class AnonymousFeedbackService: Sendable {
             _template: "table"
         )
 
-        var request = URLRequest(url: Self.endpointURL)
+        var request = URLRequest(url: endpointURL)
         request.httpMethod = "POST"
         request.timeoutInterval = 40
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
