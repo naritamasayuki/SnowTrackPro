@@ -78,6 +78,9 @@ final class AdMobController: NSObject {
         legacyCheckTask = checkTask
         isLegacyAdFree = await checkTask.value
         guard !isLegacyAdFree else { return }
+        guard UserDefaults.standard.bool(forKey: "hasCompletedOnboarding") else {
+            return
+        }
 
         guard !isInitializing else { return }
         let needsATT = ATTrackingManager.trackingAuthorizationStatus == .notDetermined
@@ -160,7 +163,6 @@ final class AdMobController: NSObject {
             return
         }
         interstitialAd = nil
-        UserDefaults.standard.set(Date(), forKey: Self.lastInterstitialShownKey)
         ad.present(from: rootVC)
         #endif
     }
@@ -181,6 +183,12 @@ final class AdMobController: NSObject {
 
 #if canImport(GoogleMobileAds)
 extension AdMobController: FullScreenContentDelegate {
+    nonisolated func adDidRecordImpression(_ ad: any FullScreenPresentingAd) {
+        Task { @MainActor in
+            UserDefaults.standard.set(Date(), forKey: Self.lastInterstitialShownKey)
+        }
+    }
+
     nonisolated func adDidDismissFullScreenContent(_ ad: any FullScreenPresentingAd) {
         Task { @MainActor [weak self] in
             self?.preloadInterstitialIfNeeded()

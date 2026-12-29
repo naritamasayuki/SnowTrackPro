@@ -42,7 +42,7 @@
   ・滑走ルートを MapKit 上に速度別カラーヒートマップで描画
 
   ■ 完全無料＆プライバシー重視
-  ・すべての機能（無制限の滑走ログ保存、速度＆高度グラフ、ターン過去比較コーチング、ウィジェット／ライブアクティビティ）を完全無料で利用可能（バナー広告で運営）
+  ・すべての機能（無制限の滑走ログ保存、速度＆高度グラフ、ターン過去比較コーチング、ウィジェット／ライブアクティビティ）を完全無料で利用可能（バナー広告およびリザルト終了時の全画面広告（1日1回まで）で運営）
   ・滑走ログ・位置情報データはすべて端末内（SwiftData）のみに保存されます（広告配信に Google AdMob を使用／ヘルスケア連携はユーザー操作時のみ書き込み）。
   ```
 
@@ -67,8 +67,8 @@
   - Offline Resort Detection: Automatically identifies major ski resorts without requiring cellular reception.
   - High-Contrast Glare-Proof UI: Large dark-mode telemetry built for bright snowy slopes, with a slide-to-finish lock to prevent accidental pocket taps.
   - Trail Map & Speed Heatmap: View your recorded route with speed-colored heatmaps on MapKit, GPX export, and Apple Health workout export.
-  - Completely Free: All features including unlimited session history, speed & elevation charts, turn comparison coaching, widgets, and Live Activities are completely free (supported by banner ads).
-  - Private by Design: All session logs and GPS tracks stay locally on your device. (Uses Google AdMob for banner ads.)
+  - Completely Free: All features including unlimited session history, speed & elevation charts, turn comparison coaching, widgets, and Live Activities are completely free (supported by banner ads and an occasional full-screen ad after closing the session result, max once per day).
+  - Private by Design: All session logs and GPS tracks stay locally on your device. (Uses Google AdMob for ads.)
   ```
 
 ---
@@ -85,5 +85,5 @@ SnowTrack Pro is a ski and snowboard GPS tracker designed to run while the user'
 No account or sign-in is required. All GPS tracks and session histories are stored strictly on-device using SwiftData and are never transmitted to developer servers. When a user voluntarily submits the in-app Anonymous Feedback form, only the selected category, message text, and app version are transmitted via FormSubmit. The free version displays Google AdMob banner ads (with UMP consent and ATT support) and sets Age Rating "Advertising" to Yes. Apple Health (HealthKit) writes downhill snow sports workouts only when the user explicitly taps "Save to Apple Health".
 
 3. Pricing & Advertising:
-SnowTrack Pro is completely free with all features unlocked (unlimited session history, speed/altitude charts, turn comparison & coaching advice). The app displays Google AdMob banner ads and requests App Tracking Transparency (ATT) permission when appropriate. Legacy users who previously purchased the discontinued one-time Pro Plan remain ad-free automatically.
+SnowTrack Pro is completely free with all features unlocked (unlimited session history, speed/altitude charts, turn comparison & coaching advice). The app displays Google AdMob banner ads and result-dismissal interstitial ads (at most once per day), and requests App Tracking Transparency (ATT) permission when appropriate. Legacy users who previously purchased the discontinued one-time Pro Plan remain ad-free automatically.
 ```

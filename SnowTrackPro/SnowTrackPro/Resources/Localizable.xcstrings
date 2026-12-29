@@ -3637,25 +3637,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All tracking, charts, and coaching features are 100% free, supported by ads. Next, you will see a tracking permission prompt—choosing \"Allow\" helps show more relevant ski & winter gear ads while keeping your GPS logs strictly on your device."
+            "value": "SnowTrack Pro is provided free of charge through advertising. Next, you will see a prompt asking whether this app may use cross-app identifiers for ad delivery. All features work identically regardless of your choice (your ski logs and GPS data never leave your device)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "SnowTrack Pro の全機能は広告の収益により完全無料で提供されています。次の画面で表示されるトラッキング許可で「許可」を選ぶと、興味に合った広告が表示されやすくなります（滑走ログやGPSデータが外部に送信されることはありません）。"
+            "value": "SnowTrack Pro は広告の収益により無料で提供しています。次に、広告の配信にアプリをまたいだ識別子を使ってよいか確認する画面が出ます。どちらを選んでもすべての機能を使えます（滑走ログと GPS データが外部に送信されることはありません）。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "SnowTrack Pro 的全部功能均通过广告收益免费提供。在接下来的追踪授权弹窗中选择“允许”，可为您展示更相关的广告（您的滑行记录和 GPS 数据绝不会上传至服务器）。"
+            "value": "SnowTrack Pro 通过广告收益免费提供。接下来系统将弹出提示，询问是否允许使用跨应用标识符用于广告投放。无论您选择哪一项，所有功能均可正常使用（您的滑行记录和 GPS 数据绝不会上传至服务器）。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "SnowTrack Pro 的全部功能均透過廣告收益免費提供。在接下來的追蹤授權彈窗中選擇「允許」，可為您顯示更相關的廣告（您的滑行記錄與 GPS 資料絕不會上傳至伺服器）。"
+            "value": "SnowTrack Pro 透過廣告收益免費提供。接下來系統將顯示提示，詢問是否允許使用跨應用程式識別碼用於廣告投放。無論您選擇哪一項，所有功能皆可正常使用（您的滑行記錄與 GPS 資料絕不會上傳至伺服器）。"
           }
         }
       }

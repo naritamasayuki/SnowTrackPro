@@ -134,15 +134,15 @@ struct TrackingDashboardView: View {
             }
             .sheet(item: Binding(
                 get: { viewModel.lastCompletedSession },
-                set: { newValue in
-                    let didDismissResult = viewModel.lastCompletedSession != nil && newValue == nil
-                    viewModel.lastCompletedSession = newValue
-                    if didDismissResult {
-                        adMobController.presentResultInterstitialIfEligible()
-                    }
-                }
-            )) { completed in
-                SessionResultSheetView(session: completed, samples: viewModel.samples)
+                set: { viewModel.lastCompletedSession = $0 }
+            ), onDismiss: {
+                guard !viewModel.isTracking else { return }
+                adMobController.presentResultInterstitialIfEligible()
+            }) { completed in
+                SessionResultSheetView(
+                    session: completed,
+                    samples: completed.trackPoints.map { $0.toTrackSample() }.sorted { $0.timestamp < $1.timestamp }
+                )
             }
         }
     }

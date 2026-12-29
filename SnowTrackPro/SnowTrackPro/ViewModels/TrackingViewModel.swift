@@ -178,6 +178,7 @@ final class TrackingViewModel {
             return
         }
 
+        lastCompletedSession = nil
         resetMetrics()
         isDemoSession = false
         let now = Date()
@@ -376,6 +377,7 @@ final class TrackingViewModel {
     /// シミュレータや開発テスト用にサッポロテイネでのデモ滑走を実行する（履歴には保存されない）
     func startDemoSimulation() {
         simulationTask?.cancel()
+        lastCompletedSession = nil
         resetMetrics()
         isDemoSession = true
         sessionStartedAt = Date()
@@ -394,6 +396,7 @@ final class TrackingViewModel {
     /// スクリーンショット撮影用にサッポロテイネ滑走途中の状態を即座に再現する
     func loadScreenshotLiveState() {
         simulationTask?.cancel()
+        lastCompletedSession = nil
         resetMetrics()
         isDemoSession = true
         sessionStartedAt = Date().addingTimeInterval(-120)
@@ -426,20 +429,15 @@ final class TrackingViewModel {
             barometerRelativeAltitudeMeters: barometerService.latestRelativeAltitudeMeters
         )
         let addedDrop = stateMachine.skiVerticalDropMeters - dropBefore
-        if addedDrop > 0 {
-            let isOffResort: Bool = {
-                guard let resort = detectedResort else {
-                    return resortMatcher.matchResort(latitude: sample.latitude, longitude: sample.longitude) == nil
-                }
-                let distance = ResortMatcher.haversineDistanceMeters(
-                    lat1: sample.latitude,
-                    lon1: sample.longitude,
-                    lat2: resort.latitude,
-                    lon2: resort.longitude
-                )
-                return distance > resort.radiusMeters + 2_000
-            }()
-            if isOffResort {
+        if addedDrop > 0, let resort = detectedResort {
+            // スキー場を特定できた日だけ、範囲外（半径 + 2km）の下降を除外する（未登録スキー場で 0m になる回帰を防ぐ）
+            let distance = ResortMatcher.haversineDistanceMeters(
+                lat1: sample.latitude,
+                lon1: sample.longitude,
+                lat2: resort.latitude,
+                lon2: resort.longitude
+            )
+            if distance > resort.radiusMeters + 2_000 {
                 excludedOffResortDropMeters += addedDrop
             }
         }

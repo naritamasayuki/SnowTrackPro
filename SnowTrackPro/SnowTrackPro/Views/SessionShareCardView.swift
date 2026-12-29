@@ -26,6 +26,7 @@ struct SessionResultSheetView: View {
     let samples: [TrackSample]
 
     @State private var showShareSheet = false
+    @State private var isBannerVisible = false
 
     private var formatter: MeasurementFormatHelper {
         MeasurementFormatHelper(locale: locale)
@@ -77,9 +78,6 @@ struct SessionResultSheetView: View {
                         ShareStatPill(titleKey: "metric.turns", value: "\(session.turnCount)")
                     }
 
-                    AdBannerSlotView()
-                        .frame(minHeight: 50)
-
                     Button {
                         showShareSheet = true
                     } label: {
@@ -90,6 +88,17 @@ struct SessionResultSheetView: View {
                             .frame(height: 54)
                             .background(Color.cyan, in: Capsule())
                     }
+
+                    Spacer(minLength: 32)
+
+                    Group {
+                        if isBannerVisible {
+                            AdBannerSlotView()
+                        } else {
+                            Color.clear
+                        }
+                    }
+                    .frame(minHeight: 50)
                 }
                 .padding()
             }
@@ -102,6 +111,12 @@ struct SessionResultSheetView: View {
                         dismiss()
                     }
                 }
+            }
+            .task {
+                // リザルト画面表示直後の誤タップを防ぐため、3秒経過後にバナーを表示する
+                try? await Task.sleep(for: .seconds(3))
+                guard !Task.isCancelled else { return }
+                isBannerVisible = true
             }
             .sheet(isPresented: $showShareSheet) {
                 SessionShareCardSheet(session: session, samples: samples, isPersonalBest: false)
@@ -385,17 +400,24 @@ private struct TrackPathSilhouette: Shape {
 
         let latSpan = max(maxLat - minLat, 0.0001)
         let lonSpan = max(maxLon - minLon, 0.0001)
+        let midLatRadians = (minLat + maxLat) / 2.0 * .pi / 180.0
+        let cosLat = max(cos(midLatRadians), 0.1)
+        let xSpan = max(lonSpan * cosLat, 0.0001)
         let insetRect = rect.insetBy(dx: 18, dy: 12)
+        let scale = min(insetRect.width / xSpan, insetRect.height / latSpan)
+        let offsetX = insetRect.midX - xSpan * scale / 2.0
+        let offsetY = insetRect.midY - latSpan * scale / 2.0
+        let stride = max(1, samples.count / 1500)
 
-        for (index, sample) in samples.enumerated() {
-            let nx = (sample.longitude - minLon) / lonSpan
-            let ny = 1.0 - (sample.latitude - minLat) / latSpan
+        var didMove = false
+        for (index, sample) in samples.enumerated() where index % stride == 0 || index == samples.count - 1 {
             let point = CGPoint(
-                x: insetRect.minX + nx * insetRect.width,
-                y: insetRect.minY + ny * insetRect.height
+                x: offsetX + (sample.longitude - minLon) * cosLat * scale,
+                y: offsetY + (maxLat - sample.latitude) * scale
             )
-            if index == 0 {
+            if !didMove {
                 path.move(to: point)
+                didMove = true
             } else {
                 path.addLine(to: point)
             }
