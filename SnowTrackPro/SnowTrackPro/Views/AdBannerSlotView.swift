@@ -167,6 +167,20 @@ final class AdMobController: NSObject {
         #endif
     }
 
+    /// 過去の買い切り Pro 購入特典を再検証する（購入復元ボタン用）
+    @discardableResult
+    func recheckLegacyEntitlement() async -> Bool {
+        legacyCheckTask = nil
+        let hasPro = await LegacyPurchaseChecker.hasLegacyPro()
+        isLegacyAdFree = hasPro
+        if hasPro {
+            #if canImport(GoogleMobileAds)
+            interstitialAd = nil
+            #endif
+        }
+        return hasPro
+    }
+
     private func activeRootViewController() -> UIViewController? {
         var top = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }

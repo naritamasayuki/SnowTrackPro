@@ -3412,7 +3412,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "獲得標高差"
+            "value": "滑降標高差"
           }
         },
         "zh-Hans": {
@@ -4094,7 +4094,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "累計獲得標高"
+            "value": "累計滑降標高"
           }
         },
         "zh-Hans": {
@@ -4863,6 +4863,316 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在等待 GPS 訊號…"
+          }
+        }
+      }
+    },
+    "disclaimer.section.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全上の注意・免責事項"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safety Notice & Disclaimer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全提示与免责声明"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全提示與免責聲明"
+          }
+        }
+      }
+    },
+    "disclaimer.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本アプリの計測値（速度・距離・標高・滑走ルート等）はGPSおよびセンサーに基づく参考情報であり、正確性や雪山・ゲレンデでの安全を保証するものではありません。滑走中の画面注視や操作は大変危険ですのでおやめください。コース外滑走や立入禁止区域への進入を推奨するものではなく、本アプリの利用により生じた事故・怪我・遭難・端末の破損や紛失等について、開発者は一切の責任を負いません。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measurements (speed, distance, elevation, tracks, etc.) are estimates based on GPS and device sensors and do not guarantee accuracy or mountain safety. Never look at or operate your phone while skiing or snowboarding. This app does not encourage off-piste or restricted-area riding. The developer assumes no liability for any accidents, injuries, or device damage/loss arising from the use of this app."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本应用的测量数据（速度、距离、海拔、滑行轨迹等）基于GPS与传感器估算，仅供参考，不保证准确性或雪场安全。滑行过程中请勿注视或操作手机。本应用不鼓励进入非开放雪道或禁区。因使用本应用导致的任何事故、受伤或设备损坏/丢失，开发者概不负责。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本應用的測量數據（速度、距離、海拔、滑行軌跡等）基於GPS與感測器估算，僅供參考，不保證準確性或雪場安全。滑行過程中請勿注視或操作手機。本應用不鼓勵進入非開放雪道或禁區。因使用本應用導致的任何事故、受傷或設備損壞/遺失，開發者概不負責。"
+          }
+        }
+      }
+    },
+    "result.pb.celebrationTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Personal Best!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自己ベスト更新！"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新个人最佳纪录！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新個人最佳紀錄！"
+          }
+        }
+      }
+    },
+    "pb.badge.speed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Speed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高速度"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高速度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高速度"
+          }
+        }
+      }
+    },
+    "pb.badge.distance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑走距離"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑行距离"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑行距離"
+          }
+        }
+      }
+    },
+    "pb.badge.vertical": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical Drop"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑降標高差"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑降落差"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑降落差"
+          }
+        }
+      }
+    },
+    "pb.badge.runs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑走本数"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑行趟数"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑行趟數"
+          }
+        }
+      }
+    },
+    "settings.support.section": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases & Support"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入復元・サポート"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购买恢复与支持"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買恢復與支援"
+          }
+        }
+      }
+    },
+    "settings.restoreLegacyPro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Legacy Pro (Ad-Free)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去の Pro 購入を復元（広告非表示）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复旧版 Pro 购买（去广告）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復舊版 Pro 購買（去廣告）"
+          }
+        }
+      }
+    },
+    "settings.restoreLegacyPro.success": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad-free entitlement restored. Ads are hidden."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去の Pro 購入を確認しました。広告は非表示になります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已确认旧版 Pro 购买记录，广告已隐藏。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已確認舊版 Pro 購買記錄，廣告已隱藏。"
+          }
+        }
+      }
+    },
+    "settings.restoreLegacyPro.notFound": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No previous Pro purchase was found for this Apple ID."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Apple ID での過去の Pro 購入履歴は見つかりませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到此 Apple ID 的旧版 Pro 购买记录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到此 Apple ID 的舊版 Pro 購買記錄。"
           }
         }
       }

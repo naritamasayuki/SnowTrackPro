@@ -11,7 +11,9 @@ struct OnboardingView: View {
                 Spacer()
                 if currentPage < 3 {
                     Button("onboarding.skip") {
-                        onComplete()
+                        withAnimation {
+                            currentPage = 3
+                        }
                     }
                     .font(.subheadline.bold())
                     .foregroundStyle(.secondary)

@@ -1,4 +1,5 @@
 import SnowTrackCore
+import StoreKit
 import SwiftData
 import SwiftUI
 
@@ -49,6 +50,7 @@ enum SeasonWidgetSync {
 struct SessionHistoryView: View {
     @Environment(\.locale) private var locale
     @Environment(\.modelContext) private var modelContext
+    @Environment(AdMobController.self) private var adMobController
     @Query(
         filter: #Predicate<SkiSessionRecord> { $0.isInProgress == false },
         sort: \SkiSessionRecord.startedAt,
@@ -58,6 +60,8 @@ struct SessionHistoryView: View {
     @State private var isRequestingHealthKit = false
     @State private var healthKitMessage: String?
     @State private var showFeedbackSheet = false
+    @State private var isRestoringLegacyPro = false
+    @State private var restoreStatusMessage: String?
 
     private let seasonCalculator = SeasonStatsCalculator()
     private let healthKitService = HealthKitWorkoutService()
@@ -150,6 +154,44 @@ struct SessionHistoryView: View {
                     SnowGearShopSectionView()
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
+                }
+
+                // 安全上の注意・免責事項
+                Section("disclaimer.section.title") {
+                    Text("disclaimer.body")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                // 過去の Pro 購入復元（広告非表示特典）
+                Section("settings.support.section") {
+                    Button {
+                        Task {
+                            isRestoringLegacyPro = true
+                            defer { isRestoringLegacyPro = false }
+                            try? await AppStore.sync()
+                            let restored = await adMobController.recheckLegacyEntitlement()
+                            restoreStatusMessage = restored
+                                ? String(localized: "settings.restoreLegacyPro.success")
+                                : String(localized: "settings.restoreLegacyPro.notFound")
+                        }
+                    } label: {
+                        HStack {
+                            Label("settings.restoreLegacyPro", systemImage: "arrow.clockwise.circle")
+                            Spacer()
+                            if isRestoringLegacyPro {
+                                ProgressView()
+                            }
+                        }
+                    }
+                    .disabled(isRestoringLegacyPro)
+
+                    if let restoreStatusMessage {
+                        Text(restoreStatusMessage)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             .listStyle(.insetGrouped)

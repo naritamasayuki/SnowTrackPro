@@ -141,9 +141,11 @@ struct TrackingDashboardView: View {
             }) { completed in
                 SessionResultSheetView(
                     session: completed,
-                    samples: completed.trackPoints.map { $0.toTrackSample() }.sorted { $0.timestamp < $1.timestamp }
+                    personalBestKeys: viewModel.lastCompletedPersonalBestKeys
                 )
             }
+            .sensoryFeedback(.impact(weight: .heavy), trigger: viewModel.isTracking)
+            .sensoryFeedback(.success, trigger: viewModel.lastCompletedSession?.id)
         }
     }
 

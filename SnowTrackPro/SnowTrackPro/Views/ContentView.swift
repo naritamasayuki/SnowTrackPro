@@ -41,7 +41,6 @@ struct ContentView: View {
             intentRouter.handler = { request in
                 switch request {
                 case .start:
-                    hasCompletedOnboarding = true
                     selectedTab = 0
                     if !viewModel.isTracking {
                         viewModel.startSession(modelContext: context)

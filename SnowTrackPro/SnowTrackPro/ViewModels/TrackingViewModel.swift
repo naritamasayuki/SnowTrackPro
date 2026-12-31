@@ -38,8 +38,12 @@ final class TrackingViewModel {
     private(set) var lastValidSampleAt: Date?
     /// 計測終了直後に「今日のリザルト」シートを表示するための確定済みセッション
     var lastCompletedSession: SkiSessionRecord?
+    /// 直近の確定保存で更新した自己ベスト項目（ローカライズキー配列）
+    private(set) var lastCompletedPersonalBestKeys: [String] = []
     /// スキー場範囲外（帰りの車等）で誤って滑走判定された下降標高差の除外累積
     private var excludedOffResortDropMeters: Double = 0
+    /// 未登録スキー場で車下山（70km/h超）が連続した開始時刻
+    private var highSpeedStartedAt: Date?
 
     /// 計測中に30秒以上有効なGPSサンプルが途絶えているか（View の TimelineView から now を渡して評価する）
     func isWaitingForGPS(now: Date) -> Bool {
@@ -326,6 +330,7 @@ final class TrackingViewModel {
 
         do {
             try modelContext.save()
+            lastCompletedPersonalBestKeys = detectPersonalBestKeys(for: record, in: modelContext)
             SeasonWidgetSync.sync(modelContext: modelContext)
             activeSessionRecord = nil
             activeModelContext = nil
@@ -337,6 +342,35 @@ final class TrackingViewModel {
             errorMessage = error.localizedDescription
             AppLogger.persistence.error("滑走セッションの保存に失敗しました: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    private func detectPersonalBestKeys(for record: SkiSessionRecord, in modelContext: ModelContext) -> [String] {
+        let currentID = record.persistentModelID
+        let descriptor = FetchDescriptor<SkiSessionRecord>(
+            predicate: #Predicate { $0.isInProgress == false }
+        )
+        guard let allCompleted = try? modelContext.fetch(descriptor) else { return [] }
+        let previous = allCompleted.filter { $0.persistentModelID != currentID }
+        guard !previous.isEmpty else { return [] }
+
+        var keys: [String] = []
+        let prevMaxSpeed = previous.map(\.maxSpeedKilometersPerHour).max() ?? 0
+        if record.maxSpeedKilometersPerHour > 0 && record.maxSpeedKilometersPerHour > prevMaxSpeed {
+            keys.append("pb.badge.speed")
+        }
+        let prevMaxDistance = previous.map(\.displaySkiDistanceMeters).max() ?? 0
+        if record.displaySkiDistanceMeters > 0 && record.displaySkiDistanceMeters > prevMaxDistance {
+            keys.append("pb.badge.distance")
+        }
+        let prevMaxVertical = previous.map(\.verticalDropMeters).max() ?? 0
+        if record.verticalDropMeters > 0 && record.verticalDropMeters > prevMaxVertical {
+            keys.append("pb.badge.vertical")
+        }
+        let prevMaxRuns = previous.map(\.runCount).max() ?? 0
+        if record.runCount > 0 && record.runCount > prevMaxRuns {
+            keys.append("pb.badge.runs")
+        }
+        return keys
     }
 
     /// 計測中に一定件数または一定時間ごとに SwiftData へ逐次書き出しを行い、強制終了時のデータ消失を防ぐ
@@ -429,17 +463,30 @@ final class TrackingViewModel {
             barometerRelativeAltitudeMeters: barometerService.latestRelativeAltitudeMeters
         )
         let addedDrop = stateMachine.skiVerticalDropMeters - dropBefore
-        if addedDrop > 0, let resort = detectedResort {
-            // スキー場を特定できた日だけ、範囲外（半径 + 2km）の下降を除外する（未登録スキー場で 0m になる回帰を防ぐ）
-            let distance = ResortMatcher.haversineDistanceMeters(
-                lat1: sample.latitude,
-                lon1: sample.longitude,
-                lat2: resort.latitude,
-                lon2: resort.longitude
-            )
-            if distance > resort.radiusMeters + 2_000 {
-                excludedOffResortDropMeters += addedDrop
+        if addedDrop > 0 {
+            if let resort = detectedResort {
+                // スキー場を特定できた日だけ、範囲外（半径 + 2km）の下降を除外する
+                let distance = ResortMatcher.haversineDistanceMeters(
+                    lat1: sample.latitude,
+                    lon1: sample.longitude,
+                    lat2: resort.latitude,
+                    lon2: resort.longitude
+                )
+                if distance > resort.radiusMeters + 2_000 {
+                    excludedOffResortDropMeters += addedDrop
+                }
+            } else if sample.speedMetersPerSecond * 3.6 > 70 {
+                // 未登録スキー場で計測終了を忘れて車で下山した場合（70km/h 超が 30秒以上継続）を除外する
+                let started = highSpeedStartedAt ?? sample.timestamp
+                highSpeedStartedAt = started
+                if sample.timestamp.timeIntervalSince(started) >= 30 {
+                    excludedOffResortDropMeters += addedDrop
+                }
+            } else {
+                highSpeedStartedAt = nil
             }
+        } else if sample.speedMetersPerSecond * 3.6 <= 70 {
+            highSpeedStartedAt = nil
         }
         if activityState != previousState {
             locationService.updatePowerMode(for: activityState)
@@ -500,6 +547,8 @@ final class TrackingViewModel {
         lastMapRebuildSampleCount = 0
         lastValidSampleAt = nil
         excludedOffResortDropMeters = 0
+        highSpeedStartedAt = nil
+        lastCompletedPersonalBestKeys = []
     }
 
     #if DEBUG

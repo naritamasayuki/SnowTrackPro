@@ -23,7 +23,7 @@ struct SessionResultSheetView: View {
     @Environment(\.locale) private var locale
 
     let session: SkiSessionRecord
-    let samples: [TrackSample]
+    var personalBestKeys: [String] = []
 
     @State private var showShareSheet = false
     @State private var isBannerVisible = false
@@ -52,6 +52,36 @@ struct SessionResultSheetView: View {
                             .foregroundStyle(.secondary)
                     }
                     .padding(.top, 8)
+
+                    if !personalBestKeys.isEmpty {
+                        VStack(spacing: 8) {
+                            Label("result.pb.celebrationTitle", systemImage: "trophy.fill")
+                                .font(.headline.bold())
+                                .foregroundStyle(.yellow)
+
+                            HStack(spacing: 8) {
+                                ForEach(personalBestKeys, id: \.self) { key in
+                                    Text(LocalizedStringKey(key))
+                                        .font(.caption.bold())
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 4)
+                                        .background(Color.yellow.opacity(0.2), in: Capsule())
+                                        .foregroundStyle(.yellow)
+                                }
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .padding(.horizontal, 14)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(Color.yellow.opacity(0.12))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .stroke(Color.yellow.opacity(0.45), lineWidth: 1)
+                                )
+                        )
+                    }
 
                     VStack(spacing: 4) {
                         Text("metric.maxSpeed")
@@ -119,7 +149,14 @@ struct SessionResultSheetView: View {
                 isBannerVisible = true
             }
             .sheet(isPresented: $showShareSheet) {
-                SessionShareCardSheet(session: session, samples: samples, isPersonalBest: false)
+                let sortedSamples = session.trackPoints
+                    .map { $0.toTrackSample() }
+                    .sorted { $0.timestamp < $1.timestamp }
+                SessionShareCardSheet(
+                    session: session,
+                    samples: sortedSamples,
+                    isPersonalBest: !personalBestKeys.isEmpty
+                )
             }
         }
         .preferredColorScheme(.dark)

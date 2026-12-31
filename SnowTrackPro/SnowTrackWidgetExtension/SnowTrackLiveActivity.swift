@@ -7,8 +7,11 @@ struct SnowTrackLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SnowTrackActivityAttributes.self) { context in
             let formatter = MeasurementFormatHelper(locale: .current)
-            let speed = formatter.formattedSpeed(kilometersPerHour: context.state.currentSpeedKmh)
+            let isSkiing = context.state.activityLabel == String(localized: "state.skiing")
+            let displayedSpeedKmh = isSkiing ? context.state.currentSpeedKmh : context.state.maxSpeedKmh
+            let speed = formatter.formattedSpeed(kilometersPerHour: displayedSpeedKmh)
             let distanceText = formatter.formattedDistance(meters: context.state.distanceMeters)
+            let runsText = String(localized: "live.runsCount \(context.state.runCount)")
 
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -27,8 +30,11 @@ struct SnowTrackLiveActivity: Widget {
                         Text(speed.unit)
                             .font(.caption2.bold())
                             .foregroundStyle(.secondary)
+                        Text(isSkiing ? "live.current" : "live.todayMax")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
-                    Text("\(distanceText) · \(context.state.runCount)")
+                    Text("\(distanceText) · \(runsText)")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -54,9 +60,12 @@ struct SnowTrackLiveActivity: Widget {
             .activitySystemActionForegroundColor(.cyan)
         } dynamicIsland: { context in
             let formatter = MeasurementFormatHelper(locale: .current)
-            let speed = formatter.formattedSpeed(kilometersPerHour: context.state.currentSpeedKmh)
+            let isSkiing = context.state.activityLabel == String(localized: "state.skiing")
+            let displayedSpeedKmh = isSkiing ? context.state.currentSpeedKmh : context.state.maxSpeedKmh
+            let speed = formatter.formattedSpeed(kilometersPerHour: displayedSpeedKmh)
             let distanceText = formatter.formattedDistance(meters: context.state.distanceMeters)
-            let compactSpeed = formatter.usesImperialUnits ? context.state.currentSpeedKmh * 0.621371 : context.state.currentSpeedKmh
+            let runsText = String(localized: "live.runsCount \(context.state.runCount)")
+            let compactSpeed = formatter.usesImperialUnits ? displayedSpeedKmh * 0.621371 : displayedSpeedKmh
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -76,7 +85,7 @@ struct SnowTrackLiveActivity: Widget {
                             .font(.title3.bold().monospacedDigit())
                             .foregroundStyle(.cyan)
                         Spacer()
-                        Text("\(distanceText) · \(context.state.runCount)")
+                        Text("\(distanceText) · \(runsText)")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
