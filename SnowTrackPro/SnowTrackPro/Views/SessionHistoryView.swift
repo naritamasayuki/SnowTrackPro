@@ -170,7 +170,15 @@ struct SessionHistoryView: View {
                         Task {
                             isRestoringLegacyPro = true
                             defer { isRestoringLegacyPro = false }
-                            try? await AppStore.sync()
+                            do {
+                                try await AppStore.sync()
+                            } catch StoreKitError.userCancelled {
+                                restoreStatusMessage = nil
+                                return
+                            } catch {
+                                restoreStatusMessage = String(localized: "settings.restoreLegacyPro.failed")
+                                return
+                            }
                             let restored = await adMobController.recheckLegacyEntitlement()
                             restoreStatusMessage = restored
                                 ? String(localized: "settings.restoreLegacyPro.success")

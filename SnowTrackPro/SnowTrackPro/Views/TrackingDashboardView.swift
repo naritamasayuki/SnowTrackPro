@@ -145,7 +145,9 @@ struct TrackingDashboardView: View {
                 )
             }
             .sensoryFeedback(.impact(weight: .heavy), trigger: viewModel.isTracking)
-            .sensoryFeedback(.success, trigger: viewModel.lastCompletedSession?.id)
+            .sensoryFeedback(.success, trigger: viewModel.lastCompletedSession?.id) { _, newValue in
+                newValue != nil
+            }
         }
     }
 

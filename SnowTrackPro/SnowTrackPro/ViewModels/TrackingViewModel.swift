@@ -1,4 +1,5 @@
 import CoreLocation
+import CoreMotion
 import Foundation
 import Observation
 import SnowTrackCore
@@ -24,9 +25,12 @@ final class TrackingViewModel {
     private(set) var statusBannerMessage: String?
     private(set) var isLocationDenied: Bool = false
 
-    /// 表示・保存に使う最高速度（滑走中の信頼できる値を優先し、未算出時は全体集計へフォールバック）
+    /// 表示・保存に使う最高速度（車移動中の値を除外し、滑走中の信頼できる値を優先）
     var maxSpeedKmh: Double {
-        stateMachine.maxSkiSpeedKmh > 0 ? stateMachine.maxSkiSpeedKmh : summary.maxSpeedKilometersPerHour
+        if maxNonVehicleSkiSpeedKmh > 0 {
+            return maxNonVehicleSkiSpeedKmh
+        }
+        return isInVehicle ? 0 : summary.maxSpeedKilometersPerHour
     }
 
     /// 表示・保存に使う獲得標高差（滑走中の3mヒステリシス積算からスキー場範囲外の下降を除外。滑走0日は0m）
@@ -44,6 +48,11 @@ final class TrackingViewModel {
     private var excludedOffResortDropMeters: Double = 0
     /// 未登録スキー場で車下山（70km/h超）が連続した開始時刻
     private var highSpeedStartedAt: Date?
+    /// CoreMotion による車移動判定
+    private let motionActivityManager = CMMotionActivityManager()
+    private var isInVehicle: Bool = false
+    /// 車移動を除外した滑走中の最高速度（km/h）
+    private var maxNonVehicleSkiSpeedKmh: Double = 0
 
     /// 計測中に30秒以上有効なGPSサンプルが途絶えているか（View の TimelineView から now を渡して評価する）
     func isWaitingForGPS(now: Date) -> Bool {
@@ -214,6 +223,7 @@ final class TrackingViewModel {
 
         locationService.startTracking()
         barometerService.start()
+        startVehicleDetection()
         activityManager.start(resortName: String(localized: "resort.detecting"))
 
         Task { [weak self] in
@@ -236,6 +246,7 @@ final class TrackingViewModel {
         locationService.stopTracking()
         motionTurnService.stop()
         barometerService.stop()
+        stopVehicleDetection()
         activityManager.end()
         isTracking = false
 
@@ -355,7 +366,9 @@ final class TrackingViewModel {
 
         var keys: [String] = []
         let prevMaxSpeed = previous.map(\.maxSpeedKilometersPerHour).max() ?? 0
-        if record.maxSpeedKilometersPerHour > 0 && record.maxSpeedKilometersPerHour > prevMaxSpeed {
+        if record.maxSpeedKilometersPerHour > 0,
+           record.maxSpeedKilometersPerHour < 130,
+           record.maxSpeedKilometersPerHour > prevMaxSpeed {
             keys.append("pb.badge.speed")
         }
         let prevMaxDistance = previous.map(\.displaySkiDistanceMeters).max() ?? 0
@@ -462,31 +475,35 @@ final class TrackingViewModel {
             sample,
             barometerRelativeAltitudeMeters: barometerService.latestRelativeAltitudeMeters
         )
+        let speedKmh = sample.speedMetersPerSecond > 0 ? sample.speedMetersPerSecond * 3.6 : 0
+        if speedKmh > 70 {
+            highSpeedStartedAt = highSpeedStartedAt ?? sample.timestamp
+        } else {
+            highSpeedStartedAt = nil
+        }
+        let isHighSpeedCar = highSpeedStartedAt.map { sample.timestamp.timeIntervalSince($0) >= 30 } ?? false
+        let inVehicle = isInVehicle || isHighSpeedCar
+
         let addedDrop = stateMachine.skiVerticalDropMeters - dropBefore
         if addedDrop > 0 {
             if let resort = detectedResort {
-                // スキー場を特定できた日だけ、範囲外（半径 + 2km）の下降を除外する
+                // スキー場を特定できた日だけ、範囲外（半径 + 2km）または車移動中の下降を除外する
                 let distance = ResortMatcher.haversineDistanceMeters(
                     lat1: sample.latitude,
                     lon1: sample.longitude,
                     lat2: resort.latitude,
                     lon2: resort.longitude
                 )
-                if distance > resort.radiusMeters + 2_000 {
+                if distance > resort.radiusMeters + 2_000 || inVehicle {
                     excludedOffResortDropMeters += addedDrop
                 }
-            } else if sample.speedMetersPerSecond * 3.6 > 70 {
-                // 未登録スキー場で計測終了を忘れて車で下山した場合（70km/h 超が 30秒以上継続）を除外する
-                let started = highSpeedStartedAt ?? sample.timestamp
-                highSpeedStartedAt = started
-                if sample.timestamp.timeIntervalSince(started) >= 30 {
-                    excludedOffResortDropMeters += addedDrop
-                }
-            } else {
-                highSpeedStartedAt = nil
+            } else if inVehicle {
+                // 未登録スキー場で車移動中（CoreMotion automotive または 70km/h 超 30秒以上）を除外する
+                excludedOffResortDropMeters += addedDrop
             }
-        } else if sample.speedMetersPerSecond * 3.6 <= 70 {
-            highSpeedStartedAt = nil
+        }
+        if !inVehicle, activityState == .skiing, speedKmh > 0, speedKmh <= 160 {
+            maxNonVehicleSkiSpeedKmh = max(maxNonVehicleSkiSpeedKmh, speedKmh)
         }
         if activityState != previousState {
             locationService.updatePowerMode(for: activityState)
@@ -521,7 +538,8 @@ final class TrackingViewModel {
                 maxSpeedKmh: maxSpeedKmh,
                 distanceMeters: pureSkiDistanceMeters > 0 ? pureSkiDistanceMeters : summary.totalDistanceMeters,
                 runCount: runCount,
-                activityLabel: String(localized: labelKey)
+                activityLabel: String(localized: labelKey),
+                isSkiing: activityState == .skiing
             )
         }
 
@@ -548,7 +566,24 @@ final class TrackingViewModel {
         lastValidSampleAt = nil
         excludedOffResortDropMeters = 0
         highSpeedStartedAt = nil
+        isInVehicle = false
+        maxNonVehicleSkiSpeedKmh = 0
         lastCompletedPersonalBestKeys = []
+        stopVehicleDetection()
+    }
+
+    private func startVehicleDetection() {
+        guard CMMotionActivityManager.isActivityAvailable() else { return }
+        motionActivityManager.startActivityUpdates(to: .main) { [weak self] activity in
+            guard let self, let activity else { return }
+            if activity.confidence != .low {
+                self.isInVehicle = activity.automotive
+            }
+        }
+    }
+
+    private func stopVehicleDetection() {
+        motionActivityManager.stopActivityUpdates()
     }
 
     #if DEBUG

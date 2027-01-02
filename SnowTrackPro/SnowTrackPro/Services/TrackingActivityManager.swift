@@ -42,7 +42,8 @@ final class TrackingActivityManager {
             maxSpeedKmh: 0,
             distanceMeters: 0,
             runCount: 0,
-            activityLabel: String(localized: "state.resting")
+            activityLabel: String(localized: "state.resting"),
+            isSkiing: false
         )
 
         do {
@@ -68,7 +69,8 @@ final class TrackingActivityManager {
         maxSpeedKmh: Double,
         distanceMeters: Double,
         runCount: Int,
-        activityLabel: String
+        activityLabel: String,
+        isSkiing: Bool
     ) {
         guard let targetID = activeActivityID else { return }
         let updatedState = SnowTrackActivityAttributes.ContentState(
@@ -77,7 +79,8 @@ final class TrackingActivityManager {
             maxSpeedKmh: maxSpeedKmh,
             distanceMeters: distanceMeters,
             runCount: runCount,
-            activityLabel: activityLabel
+            activityLabel: activityLabel,
+            isSkiing: isSkiing
         )
         let staleDate = Date().addingTimeInterval(Self.staleInterval)
         let previous = updateTask

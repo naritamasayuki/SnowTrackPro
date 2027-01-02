@@ -7,7 +7,8 @@ struct SnowTrackLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SnowTrackActivityAttributes.self) { context in
             let formatter = MeasurementFormatHelper(locale: .current)
-            let isSkiing = context.state.activityLabel == String(localized: "state.skiing")
+            let isSkiing = context.state.isSkiing
+                ?? (context.state.activityLabel == String(localized: "state.skiing"))
             let displayedSpeedKmh = isSkiing ? context.state.currentSpeedKmh : context.state.maxSpeedKmh
             let speed = formatter.formattedSpeed(kilometersPerHour: displayedSpeedKmh)
             let distanceText = formatter.formattedDistance(meters: context.state.distanceMeters)
@@ -60,7 +61,8 @@ struct SnowTrackLiveActivity: Widget {
             .activitySystemActionForegroundColor(.cyan)
         } dynamicIsland: { context in
             let formatter = MeasurementFormatHelper(locale: .current)
-            let isSkiing = context.state.activityLabel == String(localized: "state.skiing")
+            let isSkiing = context.state.isSkiing
+                ?? (context.state.activityLabel == String(localized: "state.skiing"))
             let displayedSpeedKmh = isSkiing ? context.state.currentSpeedKmh : context.state.maxSpeedKmh
             let speed = formatter.formattedSpeed(kilometersPerHour: displayedSpeedKmh)
             let distanceText = formatter.formattedDistance(meters: context.state.distanceMeters)
@@ -94,9 +96,16 @@ struct SnowTrackLiveActivity: Widget {
                 Image(systemName: "figure.skiing.downhill")
                     .foregroundStyle(.cyan)
             } compactTrailing: {
-                Text(String(format: "%.0f", compactSpeed))
-                    .font(.caption.bold().monospacedDigit())
-                    .foregroundStyle(.cyan)
+                HStack(spacing: 2) {
+                    Text(String(format: "%.0f", compactSpeed))
+                        .font(.caption.bold().monospacedDigit())
+                        .foregroundStyle(.cyan)
+                    if !isSkiing {
+                        Image(systemName: "arrow.up.to.line")
+                            .imageScale(.small)
+                            .foregroundStyle(.cyan.opacity(0.85))
+                    }
+                }
             } minimal: {
                 Image(systemName: "figure.skiing.downhill")
                     .foregroundStyle(.cyan)

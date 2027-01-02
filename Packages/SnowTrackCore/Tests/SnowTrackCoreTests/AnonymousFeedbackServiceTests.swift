@@ -11,7 +11,7 @@ struct AnonymousFeedbackServiceTests {
         let request = try service.buildRequest(
             category: .resortRequest,
             message: "白馬乗鞍温泉スキー場を追加してほしいです。",
-            appVersion: "1.5.8 (1)",
+            appVersion: "1.5.9 (1)",
             locale: Locale(identifier: "ja_JP")
         )
 
@@ -24,7 +24,7 @@ struct AnonymousFeedbackServiceTests {
 
         #expect(json["category"] == "スキー場追加・修正")
         #expect(json["message"] == "白馬乗鞍温泉スキー場を追加してほしいです。")
-        #expect(json["appVersion"] == "1.5.8 (1)")
+        #expect(json["appVersion"] == "1.5.9 (1)")
         #expect(json["_captcha"] == "false")
         #expect(json["_template"] == "table")
         #expect((json["_subject"] ?? "").contains("SnowTrack Pro"))

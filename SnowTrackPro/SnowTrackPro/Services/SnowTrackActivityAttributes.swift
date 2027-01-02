@@ -10,6 +10,7 @@ struct SnowTrackActivityAttributes: ActivityAttributes {
         var distanceMeters: Double
         var runCount: Int
         var activityLabel: String
+        var isSkiing: Bool? = nil
     }
 
     var sessionStartedAt: Date
